@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="Корзина | Kandix">
+<meta property="og:description" content="Корзина | Kandix"><meta property="og:url" content="https://shop.kandix.by/cart.html"><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Корзина | Kandix</title>
+<meta name="description" content="Корзина | Kandix"><link rel="canonical" href="https://shop.kandix.by/cart.html">
+<link rel="stylesheet" href="/s.css"></head><body>
+<div class="top"><div class="in"><a class="logo" href="/">KANDIX<small>запчасти для ремонта техники · Гомель</small></a>
+<a href="/delivery.html">Доставка и оплата</a><a href="/contacts.html">Контакты</a><a href="https://kandix.by/">Ремонт техники</a>
+<span class="addr">г. Гомель, ул. Рогачёвская, 13, с 09:00 до 20:00</span><a class="ph" href="tel:+375293213333">+375 (29) 321-33-33</a></div></div>
+<div class="srch"><input id="q" type="search" placeholder="Поиск: модель телефона или ноутбука, деталь, код…" autocomplete="off"></div><div id="res"></div>
+<main><h1>Корзина</h1><div id="cart"></div>
+<div class="hero" id="ordbox" style="display:none"><h2>Оформить заказ</h2>
+<form class="order" id="ord"><input id="o_name" placeholder="Ваше имя" required><input id="o_phone" placeholder="Телефон" required>
+<input id="o_city" placeholder="Город (по Гомелю доставка 5 р., в другие города — Европочтой)">
+<textarea id="o_note" placeholder="Комментарий: модель устройства, нужна ли установка"></textarea>
+<button class="btn add" type="submit" style="border:0">Отправить заказ</button></form>
+<p style="color:var(--m)">Заказ откроется в вашей почте — нажмите «Отправить». Или позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.</p></div>
+<script>
+addEventListener('load',function(){function draw(){var c=KC.get(),el=document.getElementById('cart'),s=0;
+if(!c.length){el.innerHTML='<p>Корзина пуста. <a href="/">Перейти в каталог</a></p>';document.getElementById('ordbox').style.display='none';return}
+el.innerHTML=c.map(function(x,i){var p=parseFloat(String(x.p).replace(',','.'));s+=p*x.q;
+return '<div class="cart-row"><a class="t" href="/p/'+x.id+'.html">'+x.t.replace(/</g,'&lt;')+'</a><span>'+x.p+' р.</span>'+
+'<input type="number" min="1" value="'+x.q+'" data-i="'+i+'"><b>'+(p*x.q).toFixed(2).replace('.',',')+' р.</b><a href="#" data-del="'+i+'">✕</a></div>'}).join('')+
+'<div class="cart-row"><span class="t"><b>Итого</b> (без доставки)</span><b>'+s.toFixed(2).replace('.',',')+' р.</b></div>';
+document.getElementById('ordbox').style.display='block'}
+document.getElementById('cart').addEventListener('change',function(e){var i=e.target.getAttribute('data-i');if(i==null)return;var c=KC.get();c[i].q=Math.max(1,parseInt(e.target.value)||1);KC.set(c);draw()});
+document.getElementById('cart').addEventListener('click',function(e){var i=e.target.getAttribute('data-del');if(i==null)return;e.preventDefault();var c=KC.get();c.splice(i,1);KC.set(c);draw()});
+document.getElementById('ord').addEventListener('submit',function(e){e.preventDefault();var c=KC.get(),s=0,L=[];
+c.forEach(function(x){var p=parseFloat(String(x.p).replace(',','.'));s+=p*x.q;L.push(x.t+' — '+x.q+' шт × '+x.p+' р. (https://shop.kandix.by/p/'+x.id+'.html)')});
+var NL=String.fromCharCode(10);var b='Заказ с shop.kandix.by'+NL+''+NL+''+L.join(''+NL+'')+''+NL+''+NL+'Итого: '+s.toFixed(2).replace('.',',')+' р. (без доставки)'+NL+''+NL+'Имя: '+document.getElementById('o_name').value+
+''+NL+'Телефон: '+document.getElementById('o_phone').value+''+NL+'Город: '+document.getElementById('o_city').value+''+NL+'Комментарий: '+document.getElementById('o_note').value;
+location.href='mailto:info@kandix.com?subject='+encodeURIComponent('Заказ запчастей — '+document.getElementById('o_name').value)+'&body='+encodeURIComponent(b)});
+draw()});
+</script></main>
+<footer><div class="in"><b>Kandix</b> — г. Гомель, ул. Рогачёвская, 13. Тел. <a href="tel:+375293213333">+375 (29) 321-33-33</a>, info@kandix.com. с 09:00 до 20:00.<br>
+Цены указаны в белорусских рублях. Наличие и сроки поставки уточняйте по телефону. Информация на сайте не является публичной офертой.</div></footer>
+<a id="cartbtn" class="cartbtn" href="/cart.html"></a><script src="/search.js"></script></body></html>

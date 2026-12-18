@@ -19,3 +19,17 @@ KC.badge();
 var cards=[].slice.call(g.children);function ap(){var v=so.value,only=st&&st.checked,l=cards.slice();
 if(v=='pa')l.sort(function(a,b){return a.dataset.p-b.dataset.p});if(v=='pd')l.sort(function(a,b){return b.dataset.p-a.dataset.p});
 g.innerHTML='';l.forEach(function(c){if(!only||c.dataset.s=='1')g.appendChild(c)})}so.onchange=ap;if(st)st.onchange=ap})();
+
+;(()=> {
+ const selector='.card img.ph-img, .prod img[src^="/img/"]';
+ function fallback(img){
+  if(!(img instanceof HTMLImageElement) || !img.matches(selector) ||
+     !img.complete || img.naturalWidth || img.getAttribute('src')==='/kandix-no-photo.png') return;
+  img.alt='Нет фото'+(img.alt?' — '+img.alt:'');
+  img.removeAttribute('srcset');
+  img.style.objectFit='contain';
+  img.src='/kandix-no-photo.png';
+ }
+ document.addEventListener('error',e=>fallback(e.target),true);
+ document.querySelectorAll(selector).forEach(fallback);
+})();

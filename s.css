@@ -29,3 +29,8 @@ footer{background:var(--d);color:#cdd6e0;margin-top:30px}footer .in{max-width:12
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.tools select,.tools label{font-size:15px;background:#fff;padding:6px 10px;border-radius:8px;border:1px solid #cfd6de}
 .cart-row{display:flex;gap:10px;align-items:center;background:#fff;padding:10px 12px;border-bottom:1px solid #eee}.cart-row .t{flex:1}.cart-row input{width:56px;padding:4px}
 form.order input,form.order textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #cfd6de;border-radius:8px;font:inherit}
+
+.card div.ph-img:not(:has(img)),.prod div.ph-img:not(:has(img)){
+ background:transparent url("/kandix-no-photo.png") center / contain no-repeat;
+ color:transparent;font-size:0;border-radius:0
+}

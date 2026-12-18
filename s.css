@@ -41,3 +41,42 @@ form.order input,form.order textarea{width:100%;padding:10px;margin:6px 0;border
 #k-sections strong{display:block;color:#16222c;margin-bottom:6px}
 #k-sections a{display:block;color:#365465;font-size:14px;padding:5px 7px;border-radius:5px}
 #k-sections a:hover,#k-sections a[aria-current]{background:#ebf6f4;color:#12695e}
+
+.kg .sec{border:1px solid #e1e7ed;transition:border-color .15s}
+.kg .sec:hover{border-color:#1ea896;text-decoration:none}
+#k-sections a{display:flex;align-items:center;gap:10px}
+.kg .sec:before,#k-sections a:before{content:"";display:block;width:124px;height:124px;background:var(--photo) var(--at) / 400% 400% no-repeat;margin:0 auto 12px}
+#k-sections a:before{width:44px;height:44px;flex:none;margin:0;border-radius:6px}
+@media(max-width:520px){.kg .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kg .sec{padding:9px;font-size:14px;overflow-wrap:anywhere}.kg .sec:before{width:min(104px,33vw);height:min(104px,33vw)}}
+a[href="/c/klaviatury_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:0% 0%}
+a[href="/c/matritsy_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 0%}
+a[href="/c/kulery_ventilyatory_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 0%}
+a[href="/c/petli_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:100% 0%}
+a[href="/c/shleyfy_matrits_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:0% 33.333333333333336%}
+a[href="/c/privody_hdd_ssd_optibay_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 33.333333333333336%}
+a[href="/c/pamyat_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 33.333333333333336%}
+a[href="/c/fleshki_microsd_1/"]{--photo:url("/categories/parts-0.png");--at:100% 33.333333333333336%}
+a[href="/c/xiaomi_moduli_zashchitnye_stekla_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:0% 66.66666666666667%}
+a[href="/c/samsung_moduli_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 66.66666666666667%}
+a[href="/c/apple_iphone_moduli_zashchitnye_stekla_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 66.66666666666667%}
+a[href="/c/huawei_moduli_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:100% 66.66666666666667%}
+a[href="/c/zte_moduli_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:0% 100%}
+a[href="/c/nokia_akkumulyatory_dlya_telefonov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 100%}
+a[href="/c/gidrogelevye_zashchitnye_plenki_dlya_telefonov/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 100%}
+a[href="/c/razemy_noutbukov_telefonov_planshetov_naushnikov_usb/"]{--photo:url("/categories/parts-0.png");--at:100% 100%}
+a[href="/c/mikroskhemy/"]{--photo:url("/categories/parts-1.png");--at:0% 0%}
+a[href="/c/chipy_bga/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 0%}
+a[href="/c/led_podsvetka_dlya_tv/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 0%}
+a[href="/c/zapchasti_pristavok_sony_playstation/"]{--photo:url("/categories/parts-1.png");--at:100% 0%}
+a[href="/c/kabeli_shnury_usb_telefonov_planshetov/"]{--photo:url("/categories/parts-1.png");--at:0% 33.333333333333336%}
+a[href="/c/perekhodniki/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 33.333333333333336%}
+a[href="/c/besprovodnye_naushniki/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 33.333333333333336%}
+a[href="/c/poleznye_veshchi/"]{--photo:url("/categories/parts-1.png");--at:100% 33.333333333333336%}
+a[href="/c/instrument/"]{--photo:url("/categories/parts-1.png");--at:0% 66.66666666666667%}
+a[href="/c/raskhodnye_materialy_dlya_payki_i_remonta_tekhniki_1/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 66.66666666666667%}
+a[href="/c/oborudovanie/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 66.66666666666667%}
+a[href="/c/akkumulyatory_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:100% 66.66666666666667%}
+a[href="/c/bloki_pitaniya_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:0% 100%}
+a[href="/c/universalnye_akkumulyatory/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 100%}
+a[href="/c/shnury_blokov_pitaniya_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 100%}
+a[href="/c/bloki_pitaniya_zaryadki_telefonov_planshetov/"]{--photo:url("/categories/parts-1.png");--at:100% 100%}

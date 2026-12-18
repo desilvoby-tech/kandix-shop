@@ -34,3 +34,10 @@ form.order input,form.order textarea{width:100%;padding:10px;margin:6px 0;border
  background:transparent url("/kandix-no-photo.png") center / contain no-repeat;
  color:transparent;font-size:0;border-radius:0
 }
+
+#k-sections{margin:0 0 14px;background:white;border:1px solid #dfe7ed;border-radius:10px}
+#k-sections summary{padding:11px 15px;color:#12695e;cursor:pointer;font-weight:650}
+#k-sections details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:20px;padding:16px;border-top:1px solid #e1e7ed}
+#k-sections strong{display:block;color:#16222c;margin-bottom:6px}
+#k-sections a{display:block;color:#365465;font-size:14px;padding:5px 7px;border-radius:5px}
+#k-sections a:hover,#k-sections a[aria-current]{background:#ebf6f4;color:#12695e}

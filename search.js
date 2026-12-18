@@ -33,3 +33,36 @@ g.innerHTML='';l.forEach(function(c){if(!only||c.dataset.s=='1')g.appendChild(c)
  document.addEventListener('error',e=>fallback(e.target),true);
  document.querySelectorAll(selector).forEach(fallback);
 })();
+
+;(()=>{
+ const main=document.querySelector('main');
+ if(!main||!/^\/(p|c)\//.test(location.pathname)||document.getElementById('k-sections'))return;
+ const groups=[["Запчасти для ноутбуков",[["Клавиатуры ноутбуков","/c/klaviatury_noutbukov/"],["Матрицы ноутбуков","/c/matritsy_noutbukov/"],["Кулеры (вентиляторы) ноутбуков","/c/kulery_ventilyatory_noutbukov/"],["Петли ноутбуков","/c/petli_noutbukov/"],["Шлейфы матриц ноутбуков","/c/shleyfy_matrits_noutbukov/"]]],["Память и накопители",[["SSD HDD Optibay ноутбуков","/c/privody_hdd_ssd_optibay_noutbukov/"],["Память ноутбуков","/c/pamyat_noutbukov/"],["Флешки USB, MicroSD","/c/fleshki_microsd_1/"]]],["Запчасти для телефонов",[["Xiaomi (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/xiaomi_moduli_zashchitnye_stekla_akkumulyatory/"],["Samsung (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/samsung_moduli_akkumulyatory/"],["Apple iPhone (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/apple_iphone_moduli_zashchitnye_stekla_akkumulyatory/"],["Huawei (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/huawei_moduli_akkumulyatory/"],["Realme, Vivo, Oppo, Tecno, Infinix, ZTE, Meizu (модули, аккумуляторы, защитные стекла, запчасти)","/c/zte_moduli_akkumulyatory/"],["Nokia, Lenovo, LG, Sony, Alcatel (аккумуляторы, запчасти)","/c/nokia_akkumulyatory_dlya_telefonov/"],["Гидрогелевые защитные пленки для телефонов","/c/gidrogelevye_zashchitnye_plenki_dlya_telefonov/"]]],["Электронные компоненты",[["Разъемы ноутбуков, телефонов, планшетов, наушников, USB","/c/razemy_noutbukov_telefonov_planshetov_naushnikov_usb/"],["Микросхемы","/c/mikroskhemy/"],["Чипы BGA","/c/chipy_bga/"],["LED подсветка для ТВ","/c/led_podsvetka_dlya_tv/"],["Запчасти для игровых приставок Sony PlayStation","/c/zapchasti_pristavok_sony_playstation/"]]],["Аксессуары и кабели",[["Кабели - шнуры USB телефонов - планшетов","/c/kabeli_shnury_usb_telefonov_planshetov/"],["Переходники","/c/perekhodniki/"],["Наушники, колонки, аудио аксессуары","/c/besprovodnye_naushniki/"],["Полезные вещи","/c/poleznye_veshchi/"]]],["Инструменты и расходники",[["Инструмент","/c/instrument/"],["Расходные материалы для пайки и ремонта техники","/c/raskhodnye_materialy_dlya_payki_i_remonta_tekhniki_1/"],["Оборудование","/c/oborudovanie/"]]],["Питание и аккумуляторы",[["Аккумуляторные батареи для ноутбуков","/c/akkumulyatory_noutbukov/"],["Блоки питания ноутбуков","/c/bloki_pitaniya_noutbukov/"],["Универсальные аккумуляторы","/c/universalnye_akkumulyatory/"],["Шнуры блоков питания ноутбуков","/c/shnury_blokov_pitaniya_noutbukov/"],["Блоки питания (зарядки) телефонов - планшетов","/c/bloki_pitaniya_zaryadki_telefonov_planshetov/"]]]];
+ const current=document.querySelector('main .crumbs a[href^="/c/"]');
+ const path=location.pathname.startsWith('/c/')?location.pathname:current?.getAttribute('href')||'';
+ const nav=document.createElement('nav');
+ nav.id='k-sections';
+ nav.setAttribute('aria-label','Разделы каталога');
+ const box=document.createElement('details'),title=document.createElement('summary'),grid=document.createElement('div');
+ title.textContent='Все категории';
+ box.append(title,grid);
+ for(const [name,items] of groups){
+  const section=document.createElement('section'),heading=document.createElement('strong');
+  heading.textContent=name;
+  section.append(heading);
+  for(const [label,url] of items){
+   const link=document.createElement('a');
+   link.href=url;
+   link.textContent=label;
+   if(path.startsWith(url)){
+    link.setAttribute('aria-current','location');
+    title.textContent='Все категории · '+name;
+   }
+   section.append(link);
+  }
+  grid.append(section);
+ }
+ nav.append(box);
+ main.prepend(nav);
+ nav.addEventListener('keydown',e=>{if(e.key==='Escape'){box.open=false;title.focus()}});
+})();

@@ -28,6 +28,8 @@ def find_slug(url):
 
 def orig_url(u):
     u = u.split("?")[0]
+    if "/upload/iblock/" in u and "resize_cache" not in u:
+        return u if u.startswith("http") else "https://z-market.by" + u
     if u.startswith("/"): u = "https://z-market.by" + u
     m = re.match(r"(https?://[^/]+)/upload/resize_cache/(iblock/[0-9a-zA-Z]+)/[^/]+/(.+)$", u)
     return "%s/upload/%s/%s" % (m.group(1), m.group(2), m.group(3)) if m else None
@@ -103,10 +105,10 @@ for d in sorted(os.listdir(ZP)):
     except Exception:
         cnt["manual"] += 1; continue
     it = items.get(url.strip().rstrip("/").rsplit("/", 1)[-1].replace(".html", "").lower())
-    if not it or not it.get("zm_imgs"):
+    if not it or not it.get("zm_photos"):
         cnt["noitem"] += 1; log("SKIP noitem %s item=%s keys=%s url=%s" % (slug, bool(it), list(it)[:12] if it else "", url[-60:])); continue
     cursig = sig(Image.open(cur)); best = None; tried = []
-    for u in it["zm_imgs"][:4]:
+    for u in it["zm_photos"][:4]:
         o = orig_url(u)
         if not o or o in tried: continue
         tried.append(o)

@@ -108,7 +108,7 @@ for d in sorted(os.listdir(ZP)):
     if not it or not it.get("zm_photos"):
         cnt["noitem"] += 1; log("SKIP noitem %s item=%s keys=%s url=%s" % (slug, bool(it), list(it)[:12] if it else "", url[-60:])); continue
     cursig = sig(Image.open(cur)); best = None; tried = []
-    for u in it["zm_photos"][:4]:
+    for u in it["zm_photos"][:6]:
         o = orig_url(u)
         if not o or o in tried: continue
         tried.append(o)

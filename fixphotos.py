@@ -83,7 +83,7 @@ items = {}
 for line in open(H + "/zmout/items_all.jsonl", encoding="utf-8"):
     try: it = json.loads(line)
     except Exception: continue
-    items[(it.get("url") or "").strip()] = it
+    items[(it.get("url") or "").strip().rstrip("/").rsplit("/", 1)[-1].replace(".html", "").lower()] = it
 log("items %d" % len(items))
 
 done = set(open(DONE, encoding="utf-8").read().split()) if os.path.exists(DONE) and not TEST else set()
@@ -102,9 +102,9 @@ for d in sorted(os.listdir(ZP)):
             cnt["manual"] += 1; log("SKIP manual " + slug); continue
     except Exception:
         cnt["manual"] += 1; continue
-    it = items.get(url)
+    it = items.get(url.strip().rstrip("/").rsplit("/", 1)[-1].replace(".html", "").lower())
     if not it or not it.get("im_imgs"):
-        cnt["noitem"] += 1; log("SKIP noitem " + slug); continue
+        cnt["noitem"] += 1; log("SKIP noitem %s item=%s keys=%s url=%s" % (slug, bool(it), list(it)[:12] if it else "", url[-60:])); continue
     cursig = sig(Image.open(cur)); best = None; tried = []
     for u in it["im_imgs"][:4]:
         o = orig_url(u)

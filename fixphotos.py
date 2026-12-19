@@ -117,13 +117,18 @@ for d in sorted(os.listdir(ZP)):
         try: im = conv(data)
         except Exception: continue
         sc = diff(sig(im), cursig)
+        if TEST: log("  cand %s bytes=%d size=%s score=%.1f" % (o[-70:], len(data), im.size, sc))
         if best is None or sc < best[0]: best = (sc, im)
         if sc < THRESH: break
     if not best: cnt["noorig"] += 1; log("SKIP noorig " + slug); continue
+    if TEST:
+        n = len(os.listdir(TESTDIR)) // 2 + 1
+        best[1].save("%s/%02d-new-%d.jpg" % (TESTDIR, n, best[0]), "JPEG", quality=80)
+        Image.open(cur).convert("RGB").save("%s/%02d-old.jpg" % (TESTDIR, n), "JPEG", quality=80)
     if best[0] >= THRESH:
         cnt["nomatch"] += 1; log("SKIP nomatch %.1f %s" % (best[0], slug)); continue
     dst = (TESTDIR + "/" + slug + ".jpg") if TEST else cur
-    best[1].save(dst, "JPEG", quality=72, optimize=True, progressive=True)
+    if not TEST: best[1].save(dst, "JPEG", quality=72, optimize=True, progressive=True)
     cnt["ok"] += 1; pending += 1
     log("OK %.1f %s" % (best[0], slug))
     if not TEST:

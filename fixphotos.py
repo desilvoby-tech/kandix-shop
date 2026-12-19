@@ -103,10 +103,10 @@ for d in sorted(os.listdir(ZP)):
     except Exception:
         cnt["manual"] += 1; continue
     it = items.get(url.strip().rstrip("/").rsplit("/", 1)[-1].replace(".html", "").lower())
-    if not it or not it.get("im_imgs"):
+    if not it or not it.get("zm_imgs"):
         cnt["noitem"] += 1; log("SKIP noitem %s item=%s keys=%s url=%s" % (slug, bool(it), list(it)[:12] if it else "", url[-60:])); continue
     cursig = sig(Image.open(cur)); best = None; tried = []
-    for u in it["im_imgs"][:4]:
+    for u in it["zm_imgs"][:4]:
         o = orig_url(u)
         if not o or o in tried: continue
         tried.append(o)

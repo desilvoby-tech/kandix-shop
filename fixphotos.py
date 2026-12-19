@@ -8,9 +8,9 @@ H = os.path.expanduser("~")
 ZP = H + "/zmout/zp"; KS = H + "/shopimg/ks"; OLD = H + "/shopimg/img2"
 DONE = H + "/shopimg/fixdone.txt"; LOG = H + "/shopimg/fixlog.txt"; TESTDIR = H + "/shopimg/fixtest"
 TEST = len(sys.argv) > 1 and sys.argv[1] == "test"
-DELAY = 0.5 if TEST else 1.0
+DELAY = 0.5 if TEST else 0.7
 BATCH = 400
-THRESH = 25.0
+THRESH = 10.0
 UA = "Mozilla/5.0 (X11; Linux x86_64) kandix-photo-sync"
 
 def log(m):
@@ -108,9 +108,11 @@ for d in sorted(os.listdir(ZP)):
     if not it or not it.get("zm_photos"):
         cnt["noitem"] += 1; log("SKIP noitem %s item=%s keys=%s url=%s" % (slug, bool(it), list(it)[:12] if it else "", url[-60:])); continue
     cursig = sig(Image.open(cur)); best = None; tried = []
-    for u in it["zm_photos"][:6]:
+    cands = []
+    for u in it["zm_photos"]:
         o = orig_url(u)
-        if not o or o in tried: continue
+        if o and o not in cands: cands.append(o)
+    for o in cands[::-1][:5]:
         tried.append(o)
         data = fetch(o); time.sleep(DELAY)
         if errs >= 5:
@@ -118,6 +120,7 @@ for d in sorted(os.listdir(ZP)):
         if not data: continue
         try: im = conv(data)
         except Exception: continue
+        if min(im.size) < 200 and max(im.size) < 400: continue
         sc = diff(sig(im), cursig)
         if TEST: log("  cand %s bytes=%d size=%s score=%.1f" % (o[-70:], len(data), im.size, sc))
         if best is None or sc < best[0]: best = (sc, im)

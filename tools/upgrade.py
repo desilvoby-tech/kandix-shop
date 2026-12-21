@@ -78,6 +78,8 @@ NAMES = {
 INHERIT = {"instrument": "tool", "oborudovanie": "tool", "raskhodnye_materialy_dlya_payki_i_remonta_tekhniki_1": "supply"}
 
 GROUPS = [
+    ("appliance", "Запчасти для бытовой техники", "Стиральные машины, холодильники, пылесосы", "__BT__", " ".join(k for k in ("stiralnye_mashiny kholodilniki myasorubki pylesosy plity_i_dukhovki "
+     "posudomoechnye_mashiny boylery kofemashiny blendery mikrovolnovki kukhonnye_kombayny khlebopechki melkaya_kukhonnaya_tekhnika").split())),
     ("laptop", "Запчасти для ноутбуков", "Клавиатуры, матрицы, кулеры и петли", '<i style="background-position:0% 0%"></i>',
      "klaviatury_noutbukov matritsy_noutbukov kulery_ventilyatory_noutbukov petli_noutbukov shleyfy_matrits_noutbukov"),
     ("storage", "Память и накопители", "Оперативная память, SSD, HDD и флешки", "/categories/optibay.jpg",
@@ -100,6 +102,8 @@ GROUPS = [
 def cat_info(path, h1):
     """(вид детали, полное короткое название, название внутри родителя, подпись)"""
     top, leaf = path[0], path[-1]
+    if "/".join(path) in RTM["cats"]:
+        return "bt", *RTM["cats"]["/".join(path)], ""
     if len(path) == 1 and top in BRAND:
         return "", "Запчасти для " + BRAND[top], BRAND[top], "Дисплеи, аккумуляторы, стёкла, крышки, шлейфы"
     if top in BRAND:
@@ -139,14 +143,41 @@ COLORS = [("Чёрный", r"ч[её]рн|\bblack"), ("Белый", r"\bбел(�
 
 LABELS = json.load(open(HERE + "/labels.json")) if os.path.exists(HERE + "/labels.json") else {}   # метки поставщика (tools/labels.py)
 WARRANTY = json.load(open(HERE + "/warranty.json")) if os.path.exists(HERE + "/warranty.json") else {}   # срок гарантии поставщика
+RTM = json.load(open(HERE + "/rtm.json", encoding="utf-8")) if os.path.exists(HERE + "/rtm.json") else {"cats": {}, "items": []}   # запчасти для бытовой техники (tools/rtm_import.py)
 STUBS = {"31effe9d863e368f5d2cef81002d9c87"}         # картинка-заглушка «нет фото», лежит у части товаров вместо снимка
 
 
+def finish(it, slug):
+    """Цвет, фото и метка товара."""
+    specs = it["specs"]
+    t = it["title"].lower()
+    it["colors"] = [n for n, r in COLORS if re.search(r, t)] or [n for n, r in COLORS for k, v in specs if k == "Цвет" and re.search(r, v.lower())]
+    d = f"{ROOT}/img/{slug}"
+    ph = sorted(x for x in os.listdir(d) if re.fullmatch(r"[1-5]\.(jpe?g|png|webp)", x, re.I)) if os.path.isdir(d) else []
+    it["ph"], it["big"], it["label"] = [], [], LABELS.get(slug, "")
+    for x in ph[:5]:
+        if os.path.getsize(f"{d}/{x}") < 40000 and hashlib.md5(open(f"{d}/{x}", "rb").read()).hexdigest() in STUBS:
+            continue
+        with Image.open(f"{d}/{x}") as im:
+            it["ph"].append((f"/img/{slug}/{x}", *im.size))
+        big = f"/wm/{slug}/{x.split('.')[0]}.webp"                 # крупное фото со знаком (tools/watermark.py)
+        if os.path.exists(ROOT + big):
+            with Image.open(ROOT + big) as im:
+                it["big"].append((big, *im.size))
+        else:
+            it["big"].append(it["ph"][-1])
+
+
 def load():
-    items = []
-    for f in sorted(glob.glob(ROOT + "/p/*.html")):
-        s = rd(f)
+    items, own = [], {}
+    for r in RTM["items"]:
+        own[r["slug"]] = dict(slug=r["slug"], title=r["title"], sku=r["sku"], price=r["price"], path=tuple(r["path"]), ok=True, av="В наличии",
+                              specs=[tuple(x) for x in r["specs"]], models=[(b, b) for b in r["brands"]])
+    for f in sorted(set(glob.glob(ROOT + "/p/*.html")) | {f"{ROOT}/p/{x}.html" for x in own}):
         slug = os.path.basename(f)[:-5]
+        if slug in own:
+            finish(own[slug], slug); items.append(own[slug]); continue
+        s = rd(f)
         ld = next(json.loads(x.replace("<\\/", "</")) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
                   if '"Product"' in x)
         cr = re.search(r'<div class="crumbs">(.*?)</div>', s, re.S)[1]
@@ -163,22 +194,7 @@ def load():
                     full = m if not pre or re.match(rf"{pre}\b|Honor|Huawei", m, re.I) else f"{pre} {m}"
                     short = re.sub(r"\s+", " ", re.sub(r"\s*\((?!\d{4}\))[^()]*\)?", "", full)).strip()
                     it["models"].append((short, full))
-        t = it["title"].lower()
-        it["colors"] = [n for n, r in COLORS if re.search(r, t)] or [n for n, r in COLORS for k, v in specs if k == "Цвет" and re.search(r, v.lower())]
-        d = f"{ROOT}/img/{slug}"
-        ph = sorted(x for x in os.listdir(d) if re.fullmatch(r"[1-5]\.(jpe?g|png|webp)", x, re.I)) if os.path.isdir(d) else []
-        it["ph"], it["big"], it["label"] = [], [], LABELS.get(slug, "")
-        for x in ph[:5]:
-            if os.path.getsize(f"{d}/{x}") < 40000 and hashlib.md5(open(f"{d}/{x}", "rb").read()).hexdigest() in STUBS:
-                continue
-            with Image.open(f"{d}/{x}") as im:
-                it["ph"].append((f"/img/{slug}/{x}", *im.size))
-            big = f"/wm/{slug}/{x.split('.')[0]}.webp"                 # крупное фото со знаком (tools/watermark.py)
-            if os.path.exists(ROOT + big):
-                with Image.open(ROOT + big) as im:
-                    it["big"].append((big, *im.size))
-            else:
-                it["big"].append(it["ph"][-1])
+        finish(it, slug)
         items.append(it)
     canon = {}
     for it in items:                                     # один регистр для одинаковых моделей
@@ -213,6 +229,7 @@ ABOUT = {
     "chip": ("Микросхема для ремонта плат.", "Сверьте полную маркировку корпуса."),
     "tvled": ("LED-подсветка для телевизора. Нужна, если звук есть, а экран тёмный.", "Сверьте длину планок, число диодов и маркировку."),
     "ram": ("Оперативная память для ноутбука.", "Сверьте поколение (DDR3, DDR4, DDR5) и напряжение."),
+    "bt": ("Запчасть для ремонта бытовой техники.", "Перед покупкой сверьте размеры, форму и код со старой деталью. Если сомневаетесь, пришлите фото и модель техники, поможем подобрать."),
     "tool": ("Товар для мастерской и домашнего ремонта техники.", ""), "supply": ("Расходный материал для пайки и ремонта техники.", "")}
 INSTALL = {"display", "battery", "sound", "camera", "camglass", "sim", "flex", "reglass", "cover", "film", "keyboard", "matrix", "fan", "hinge", "lvds", "conn", "ram", "ssd", "chip", "tvled"}
 FAQ = [("Как понять, что деталь подойдёт?", "Сверьте код модели (он указан на корпусе или в настройках устройства) и маркировку старой детали с названием товара. Если сомневаетесь, пришлите модель в Telegram или Viber, подберём."),
@@ -354,13 +371,15 @@ for p in sorted(tree, key=lambda k: -len(tree[k])):
     if len(p) > 1: kids[p[:-1]].append(p)
 
 theme = {n: rd(f"{HERE}/theme/{n}") for n in ("s.css", "search.js")}
-menu = [[g[1], [[CATS[(c,)]["in"], CATS[(c,)]["url"]] for c in g[4].split() if (c,) in CATS]] for g in GROUPS]
+menu = [[g[1], [[CATS[(c,)]["in"], CATS[(c,)]["url"]] for c in g[4].split() if (c,) in CATS]] for g in GROUPS[1:] + GROUPS[:1]]
+menu = [g for g in menu if g[1]]
 theme["search.js"] = theme["search.js"].replace("__MENU__", J(menu)).replace("__INFO__", J(MENU + [("https://kandix.by/", "Ремонт техники")]))
 VER = hashlib.md5("".join(theme.values()).encode()).hexdigest()[:8]
 OUT.update({"/" + k: v for k, v in theme.items()})
 
 # --- категории
 faq = '<section class="faq"><h2>Вопросы и ответы</h2>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ) + "</section>"
+faq_bt = re.sub(r"<details><summary>Можно купить деталь сразу.*?</details>", "", faq).replace("(он указан на корпусе или в настройках устройства)", "(он указан на табличке техники)")
 FILTER = ('<div class="tools"><select id="sort" aria-label="Сортировка"><option value="">По названию</option><option value="pa">Сначала дешевле</option>'
           '<option value="pd">Сначала дороже</option><option value="lb">Сначала хиты и новинки</option></select><button id="fbtn" type="button" aria-expanded="false">Фильтры</button><span id="fcount"></span></div>'
           '<div id="fbox" hidden></div>')
@@ -396,7 +415,7 @@ for p, its in tree.items():
                  "Доставка по Гомелю 5 р., по Беларуси Европочтой.</p>") if k == 1 else ""
         body = (cr + f"<h1>{E(c['full'])} в Гомеле</h1>" + intro + (f'<div class="grid subs">{subs}</div>' if subs and k == 1 else "") + (chips if k == 1 else "") + FILTER +
                 f'<div class="grid" id="grid" data-src="{c["url"]}items.json">{"".join(card(i, k == 1 and not subs and j < 4) for j, i in enumerate(chunk))}</div>'
-                f'<div id="more"></div>' + pager(c["url"], n, k) + near + (faq if k == 1 else ""))
+                f'<div id="more"></div>' + pager(c["url"], n, k) + near + ((faq_bt if c["kind"] == "bt" else faq) if k == 1 else ""))
         ld += LD({"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(chunk), "itemListElement": [
             {"@type": "ListItem", "position": j, "url": f"{SITE}/p/{i['slug']}.html"} for j, i in enumerate(chunk, (k - 1) * PER_PAGE + 1)]})
         pg = "" if k == 1 else f", страница {k}"
@@ -433,7 +452,7 @@ for it in items:
     fit_html = ""
     if fits:
         fit_html = ('<section class="fit"><h2>Подходит для</h2><p>' + ", ".join(f'<a href="/c/{p[0]}/?model={urllib.parse.quote(a)}" title="Все запчасти для этой модели">{E(b)}</a>' for a, b in it["models"]) +
-                    '</p><p class="mut">Нажмите на модель, чтобы увидеть все запчасти для неё.</p></section>')
+                    '</p><p class="mut">' + ("Нажмите на бренд, чтобы увидеть все детали для него." if kind == "bt" else "Нажмите на модель, чтобы увидеть все запчасти для неё.") + '</p></section>')
     desc_html = f"<h2>Описание</h2><p>{what} {tip}</p>" if what else ""
     sp = "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>" for a, b in it["specs"])
     gal = f'<a class="main" href="{it["big"][0][0]}">{img(dict(it, ph=it["big"]), True, True)}</a>' if it["ph"] else img(it)
@@ -453,10 +472,10 @@ for it in items:
             f'<ul class="facts"><li>{pic("dostavka", 40)}<span>По Гомелю 5 р., по Беларуси Европочтой, самовывоз: ул. Рогачёвская, 13</span></li><li>{pic("oplata", 40)}<span>Оплата при получении или в магазине</span></li>'
             f'<li>{pic("garantiya", 40)}<span>{war} <a href="/garantiya.html">Условия гарантии</a></span></li></ul>{inst}</div></div>'
             f'<div class="info">{fit_html}{desc_html}' + (f'<h2>Характеристики</h2><table class=sp>{sp}</table>' if sp else "") + "</div>" +
-            (f"<h2>Другие детали для этой модели</h2>{mini(other[:6])}" if other else "") + (f"<h2>Похожие товары</h2>{mini(same[:6])}" if same else "") +
+            (f"<h2>Другие детали для {'этого бренда' if kind == 'bt' else 'этой модели'}</h2>{mini(other[:6])}" if other else "") + (f"<h2>Похожие товары</h2>{mini(same[:6])}" if same else "") +
             f'<div class="chips"><b>Ещё:</b><a href="{c["url"]}">{E(c["full"])}</a>' + (f'<a href="{CATS[p[:1]]["url"]}">{E(CATS[p[:1]]["full"])}</a>' if len(p) > 1 else "") +
             ('<a href="/c/instrument/lopatki/">Лопатки для вскрытия</a><a href="/c/instrument/otvertki/">Отвёртки</a>' if kind in INSTALL - {"conn", "chip", "film"} else "") + "</div>")
-    d1 = f"{name}. " + (f"Подходит для: {', '.join(fits[:4])}. " if fits else "") + (what + " " if what else "") + "Доставка по Беларуси, установка в сервисе Kandix в Гомеле."
+    d1 = f"{name}. " + (f"Подходит для: {', '.join(fits[:4])}. " if fits else "") + (what + " " if what else "") + ("Доставка по Беларуси." if kind == "bt" else "Доставка по Беларуси, установка в сервисе Kandix в Гомеле.")
     prod = {"@context": "https://schema.org", "@type": "Product", "name": it["title"], "sku": it["sku"], "description": d1, "category": c["full"],
             "offers": {"@type": "Offer", "price": f"{it['price']:.2f}", "priceCurrency": "BYN", "availability": "https://schema.org/" + ("InStock" if it["ok"] else "BackOrder"),
                        "itemCondition": "https://schema.org/NewCondition", "url": f"{SITE}/p/{it['slug']}.html", "seller": {"@type": "Organization", "name": "Kandix"}}}
@@ -468,7 +487,7 @@ for it in items:
     if seen_titles[title] > 1:
         tail = f", {it['sku']}{tail}"
         title = cut(name, 70 - len(tail)) + tail
-    OUT[f"/p/{it['slug']}.html"] = layout(title, body, f"{cut(name, 95)}. Артикул {it['sku']}, цена {pr} р. Доставка по Гомелю 5 р., по Беларуси Европочтой. Установка в сервисе.",
+    OUT[f"/p/{it['slug']}.html"] = layout(title, body, f"{cut(name, 95)}. Артикул {it['sku']}, цена {pr} р. Доставка по Гомелю 5 р., по Беларуси Европочтой.{'' if kind == 'bt' else ' Установка в сервисе.'}",
                                           f"/p/{it['slug']}.html", LD(prod) + ld, it["ph"][0][0] if it["ph"] else "/og-kandix.png", "product")
 
 
@@ -504,8 +523,10 @@ for u, nm, l in (("/hity.html", "Хиты продаж", hits), ("/novinki.html"
         OUT[u] = layout(f"{nm}: запчасти в Гомеле | Kandix", f'{cr}<h1>{nm}</h1><div class="grid">{"".join(card(i) for i in l)}</div>',
                         f"{nm} в магазине запчастей Kandix в Гомеле: {goods(len(l))}. Доставка по Беларуси, установка в сервисе.", u, ld)
 tiles = secs = ""
-for gid, nm, sub, art, cs in GROUPS:
+for gid, nm, sub, art, cs in GROUPS[1:] + GROUPS[:1]:
     ps = [(x,) for x in cs.split() if (x,) in CATS]
+    if not ps: continue
+    if art == "__BT__": art = next(i["ph"][0][0] for i in tree[("stiralnye_mashiny",)] if i["ph"] and "подшипник" in i["title"].lower())
     a = art if art.startswith("<") else f'<img src="{art}" width="142" height="142" alt="">'
     tiles += f'<a class="kc" href="#{gid}"><div class="art">{a}</div><strong>{nm}</strong><span>{sub}</span><em>{goods(sum(CATS[x]["n"] for x in ps))} <b aria-hidden="true">→</b></em></a>'
     secs += (f'<section class="kg" id="{gid}"><h2>{nm}</h2><a href="#catalog">К разделам ↑</a><div class="grid">' +

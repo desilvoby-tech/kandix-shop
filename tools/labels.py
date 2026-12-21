@@ -11,7 +11,7 @@ for l in gzip.open(sys.argv[1], "rt", encoding="utf-8"):
     while s in seen: s += "-1"
     seen.add(s)
     v = " ".join(b for a, b in it.get("specs") or [] if a == "Наши предложения")
-    m = re.search(r"гарантия (\d+ \w+)", v)
+    m = re.search(r"гаранти\w* (\d+ \w+)", " ".join([v, it["title"], it.get("descr") or ""] + [b for a, b in it.get("specs") or []]), re.I)
     if m: war[s] = [m[1], "на установленный" in v]          # срок и действует ли на установленную деталь
     if "Хит" in v: out[s] = "hit"
     elif "Новинка" in v: out[s] = "new"

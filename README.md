@@ -21,6 +21,9 @@
 - `python3 tools/watermark.py --brand abisto --out ../abisto-foto` — те же фото с логотипом Абисто и адресом abisto.by.
 - Порядок после новых фото: `watermark.py`, затем `upgrade.py`. Готовит фото NOUT-6 (`~/shopimg/shopimg2.py`).
 
+## Значки
+`icons/*.webp` — круглые фотозначки (доставка, оплата, гарантия и другие), ставятся функцией `pic()` в `upgrade.py`.
+
 ## Метки «Хит» и «Новинка»
 `python3 tools/labels.py ПУТЬ/zmitems.jsonl.gz` берёт метки поставщика, затем `upgrade.py`.
 

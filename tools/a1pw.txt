@@ -1,1 +1,0 @@
-read -r -s -p 'Novyj parol SIP iz VATS: ' P; echo; cp -p /etc/asterisk/pjsip.conf /etc/asterisk/pjsip.conf.bak-pw; sed -i '/^\[a1-auth\]/,/^\[/ s/^password=.*/password='"$P"'/' /etc/asterisk/pjsip.conf; unset P; asterisk -rx 'module reload res_pjsip.so'; sleep 3; asterisk -rx 'pjsip send register a1-reg'; sleep 6; clear; asterisk -rx 'pjsip show registrations'

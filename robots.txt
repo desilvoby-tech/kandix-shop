@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /tools/
+Disallow: /cart.html
+Disallow: /izbrannoe.html
 Sitemap: https://shop.kandix.by/sitemap.xml

@@ -12,12 +12,25 @@ function box(key){var mem=[];return{get:function(){try{var v=JSON.parse(localSto
 set:function(v){mem=v;try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}badges()}}}
 var cart=box('kx_cart'),fav=box('kx_fav');
 function badge(id,n){var b=$(id);if(b){b.hidden=!n;b.textContent=n}}
-function badges(){badge('cartn',cart.get().reduce(function(s,x){return s+x.q},0));badge('favn',fav.get().length)}
-function marks(){var f=fav.get().map(function(x){return x.id});document.querySelectorAll('.fav').forEach(function(b){var on=f.indexOf(b.dataset.id)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function total(){return cart.get().reduce(function(s,x){return s+num(x.p)*x.q},0)}
+function badges(){var n=cart.get().reduce(function(s,x){return s+x.q},0),t=$('cartsum');badge('cartn',n);badge('favn',fav.get().length);if(t){t.hidden=!n;t.textContent=money(total())}}
+/* количество: 0 убирает товар */
+function setQ(id,q){var c=cart.get();c=c.filter(function(x){if(x.id===id)x.q=Math.min(999,q);return x.q>0});cart.set(c);marks()}
+function stepper(id,q,name){return'<span class="qty" data-qid="'+esc(id)+'"><button type="button" data-d="-1" aria-label="Меньше: '+esc(name||'')+'">−</button><input inputmode="numeric" aria-label="Количество: '+esc(name||'')+'" value="'+q+'"><button type="button" data-d="1" aria-label="Больше: '+esc(name||'')+'">+</button></span>'}
+function marks(){var f=fav.get().map(function(x){return x.id});document.querySelectorAll('.fav').forEach(function(b){var on=f.indexOf(b.dataset.id)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+/* товар уже в корзине: вместо кнопки «В корзину» — количество */
+var c={};cart.get().forEach(function(x){c[x.id]=x.q});document.querySelectorAll('.add[data-id]').forEach(function(b){var q=c[b.dataset.id]||0,n=b.nextElementSibling;n=n&&n.classList.contains('qty')?n:null;b.hidden=!!q;
+if(q&&!n)b.insertAdjacentHTML('afterend',stepper(b.dataset.id,q,b.dataset.t));else if(n&&!q)n.remove();else if(n&&document.activeElement!==n.children[1])n.children[1].value=q})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.add,.fav');if(!b||!b.dataset.id)return;e.preventDefault();
 var d=b.dataset,x={id:d.id,t:d.t,p:d.p,a:d.a||''},l;
-if(b.classList.contains('fav')){l=fav.get();var n=l.filter(function(i){return i.id!==x.id});if(n.length===l.length)n.push(x);fav.set(n);marks();drawFav()}
-else{l=cart.get();var f=l.filter(function(i){return i.id===x.id})[0];if(f){f.q++;f.a=x.a}else{x.q=1;l.push(x)}cart.set(l);b.textContent='✓ В корзине'}});
+if(b.classList.contains('fav')){l=fav.get();var n=l.filter(function(i){return i.id!==x.id});if(n.length===l.length)n.push(x);fav.set(n);drawFav();marks()}
+else{l=cart.get();var f=l.filter(function(i){return i.id===x.id})[0];if(f){f.q++;f.a=x.a}else{x.q=1;l.push(x)}cart.set(l);marks();toast(x);var n=b.nextElementSibling;if(n&&n.classList.contains('qty'))n.children[2].focus({preventScroll:true})}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.qty button');if(!b)return;var id=b.parentNode.dataset.qid,x=cart.get().filter(function(i){return i.id===id})[0];if(x){setQ(id,x.q+ +b.dataset.d);document.dispatchEvent(new Event('kx-cart'))}});
+document.addEventListener('change',function(e){var w=e.target.closest&&e.target.closest('.qty');if(!w)return;var q=parseInt(e.target.value,10);setQ(w.dataset.qid,q>0?q:1);e.target.value=Math.min(999,q>0?q:1);document.dispatchEvent(new Event('kx-cart'))});
+/* окошко «Добавлено в корзину» */
+var tm;function toast(x){var t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t);t.addEventListener('click',function(e){if(e.target.closest('[data-x]'))t.hidden=true})}
+var n=cart.get().reduce(function(s,i){return s+i.q},0);t.innerHTML='<button data-x aria-label="Закрыть">✕</button><b>Добавлено в корзину</b><div><img src="/img/'+esc(x.id)+'/1.jpg" alt=""><span>'+esc(x.t)+'<br><b>'+esc(x.p)+' р.</b></span></div><p>В корзине '+n+' шт. на '+money(total())+'</p><div class="buy"><a class="btn sm" href="/cart.html">Перейти в корзину</a><button class="btn alt sm" data-x>Продолжить</button></div>';
+t.hidden=false;clearTimeout(tm);tm=setTimeout(function(){t.hidden=true},6000)}
 window.addEventListener('storage',function(){badges();marks()});
 
 /* меню каталога */
@@ -92,25 +105,34 @@ return'<div class="cart-row"><a class="t" href="/p/'+esc(x.id)+'.html">'+esc(x.t
 
 /* корзина и заказ */
 (function(){var el=$('cart');if(!el)return;
-function draw(){var c=cart.get(),s=0;$('ordbox').hidden=!c.length;
-if(!c.length){el.innerHTML='<p>Корзина пуста.</p><div class="buy"><a class="btn" href="/">Перейти в каталог</a></div>';return}
-el.innerHTML=c.map(function(x,i){var p=num(x.p);s+=p*x.q;return'<div class="cart-row"><a class="t" href="/p/'+esc(x.id)+'.html">'+esc(x.t)+'</a><span>'+esc(x.p)+' р.</span><input type="number" min="1" aria-label="Количество" value="'+x.q+'" data-i="'+i+'"><b>'+money(p*x.q)+'</b><button aria-label="Удалить" data-del="'+i+'">✕</button></div>'}).join('')+'<div class="cart-row"><span class="t"><b>Итого</b> без доставки</span><b>'+money(s)+'</b></div>'}
-el.addEventListener('change',function(e){var i=e.target.dataset.i;if(i==null)return;var c=cart.get();c[i].q=Math.max(1,parseInt(e.target.value,10)||1);cart.set(c);draw()});
-el.addEventListener('click',function(e){var i=e.target.dataset.del;if(i==null)return;var c=cart.get();c.splice(i,1);cart.set(c);draw()});
+var last=null,warn='';
+function ship(){var r=document.querySelector('[name=o_way]:checked');return r?+r.dataset.p:0}
+function way(){var r=document.querySelector('[name=o_way]:checked');return r?r.value:''}
+function sums(){var c=cart.get(),n=c.reduce(function(a,x){return a+x.q},0),s=total(),d=ship();$('s_n').textContent=n+' шт.';$('s_sum').textContent=money(s);$('s_ship').textContent=d?money(d):/Европочта/.test(way())?'по тарифу Европочты':'бесплатно';$('s_all').textContent=money(s+d);
+c.forEach(function(x){var e=el.querySelector('[data-row="'+x.id+'"] .rs');if(e)e.textContent=money(num(x.p)*x.q);var q=el.querySelector('[data-row="'+x.id+'"] .qty input');if(q)q.value=x.q});$('adr').hidden=!/Курьер|Европочта/.test(way());$('adrt').textContent=/Европочта/.test(way())?'Город и отделение Европочты':'Адрес доставки'}
+function draw(){var c=cart.get();$('ordbox').hidden=$('sum').hidden=!c.length;
+if(!c.length){el.innerHTML=(last?'<p class="undo">Товары удалены. <button type="button" data-undo>Вернуть</button></p>':'')+'<div class="hero"><h2>Корзина пуста</h2><p>Найдите деталь через поиск по модели или выберите раздел.</p><div class="buy"><a class="btn" href="/">Перейти в каталог</a><a class="btn alt" href="/izbrannoe.html">Избранное</a></div></div>';return}
+el.innerHTML=(last?'<p class="undo">Удалено. <button type="button" data-undo>Вернуть</button></p>':'')+(warn?'<p class="undo">'+warn+'</p>':'')+'<div class="cl">'+c.map(function(x){return'<div class="ci" data-row="'+esc(x.id)+'"><a class="im" href="/p/'+esc(x.id)+'.html" tabindex="-1"><img src="/img/'+esc(x.id)+'/1.jpg" alt=""></a><div class="nm"><a href="/p/'+esc(x.id)+'.html">'+esc(x.t)+'</a>'+(x.a?'<small>Артикул: '+esc(x.a)+'</small>':'')+'</div><span class="pr">'+esc(x.p)+' р.</span>'+stepper(x.id,x.q,x.t)+'<b class="rs"></b><button class="del" type="button" data-del="'+esc(x.id)+'" aria-label="Удалить: '+esc(x.t)+'">✕</button></div>'}).join('')+'</div><button class="clr" type="button" data-clr>Очистить корзину</button>';sums()}
+el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.del!=null){last=cart.get();setQ(b.dataset.del,0);draw()}else if(b.dataset.clr!=null){last=cart.get();cart.set([]);draw()}else if(b.dataset.undo!=null){cart.set(last);last=null;draw()}});
+document.addEventListener('kx-cart',function(){if(cart.get().length!==el.querySelectorAll('.ci').length)draw();else sums()});
+$('ord').addEventListener('change',function(e){if(e.target.name==='o_way')sums()});
+/* цены могли измениться с тех пор, как товар положили в корзину */
+if(cart.get().length)fetch('/search.json').then(function(r){return r.json()}).then(function(j){var m={},ch=0,gone=[];j.forEach(function(x){m[x[0]]=x});var c=cart.get().filter(function(x){var n=m[x.id];if(!n){gone.push(x.t);return false}if(n[2]!==x.p){x.p=n[2];ch++}x.t=n[1];x.a=n[3];return true});
+if(ch||gone.length){warn=(ch?'Цены обновились с прошлого раза. ':'')+(gone.length?'Нет в продаже: '+esc(gone.join('; ')):'');cart.set(c);draw()}}).catch(function(){});
 /* приём заказов в CRM: кнопка появляется сама, когда сервер отвечает; иначе остаются мессенджеры */
 var API='https://crm.kepler.by/api/public/shop-order',btn=$('o_send');
 fetch(API).then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.ok)btn.hidden=false}).catch(function(){});
 function send(msg){btn.disabled=true;btn.textContent='Отправляем…';var v=function(i){return $(i).value.trim()};
-fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('o_name'),phone:v('o_phone'),way:v('o_way'),address:v('o_city'),note:v('o_note'),website:$('o_web').value,items:cart.get().map(function(x){return{id:x.id,t:x.t,a:x.a,p:x.p,q:x.q}})})})
-.then(function(r){return r.json()}).then(function(j){if(!j.ok)throw j;cart.set([]);draw();el.innerHTML='<h2>Заказ принят</h2><p>Номер заявки: <b>'+esc(j.n)+'</b>. Перезвоним, чтобы подтвердить наличие и получение.</p><div class="buy"><a class="btn" href="/">Вернуться в каталог</a></div>'})
+fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('o_name'),phone:v('o_phone'),way:way()+(ship()?', доставка '+money(ship()):''),address:v('o_city'),note:v('o_note'),website:$('o_web').value,items:cart.get().map(function(x){return{id:x.id,t:x.t,a:x.a,p:x.p,q:x.q}})})})
+.then(function(r){return r.json()}).then(function(j){if(!j.ok)throw j;last=null;cart.set([]);draw();el.innerHTML='<div class="hero"><h2>Заказ принят</h2><p>Номер заявки: <b>'+esc(j.n)+'</b>. Перезвоним, чтобы подтвердить наличие и получение.</p><div class="buy"><a class="btn" href="/">Вернуться в каталог</a></div></div>'})
 .catch(function(j){msg.innerHTML=j&&j.reason==='phone'?'Проверьте номер телефона: нужен полный, например +375 29 123-45-67.':'Заказ не отправился. Отправьте его в Telegram или Viber кнопкой выше либо позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.'}).then(function(){btn.disabled=false;btn.textContent='Отправить заказ'})}
-$('ord').addEventListener('submit',function(e){e.preventDefault();var s=0,v=function(i){return $(i).value.trim()},how=(e.submitter&&e.submitter.value)||'tg';if(how==='crm'&&!btn.hidden)return send($('ordmsg'));if(how==='crm')how='tg';
-var L=cart.get().map(function(x,n){s+=num(x.p)*x.q;return(n+1)+'. '+x.t+(x.a?' (арт. '+x.a+')':'')+' — '+x.q+' шт × '+x.p+' р.'});
-var b='Заказ с shop.kandix.by\n\n'+L.join('\n')+'\n\nИтого: '+money(s)+' без доставки\n\nИмя: '+v('o_name')+'\nТелефон: '+v('o_phone')+'\nПолучение: '+v('o_way')+(v('o_city')?'\nАдрес: '+v('o_city'):'')+(v('o_note')?'\nКомментарий: '+v('o_note'):'');
+$('ord').addEventListener('submit',function(e){e.preventDefault();var v=function(i){return $(i).value.trim()},how=(e.submitter&&e.submitter.value)||'tg';if(how==='crm'&&!btn.hidden)return send($('ordmsg'));if(how==='crm')how='tg';
+var L=cart.get().map(function(x,n){return(n+1)+'. '+x.t+(x.a?' (арт. '+x.a+')':'')+' — '+x.q+' шт × '+x.p+' р.'});
+var b='Заказ с shop.kandix.by\n\n'+L.join('\n')+'\n\nТовары: '+money(total())+(ship()?'\nДоставка: '+money(ship()):'')+'\nИтого: '+money(total()+ship())+'\n\nИмя: '+v('o_name')+'\nТелефон: '+v('o_phone')+'\nПолучение: '+way()+(v('o_city')?'\nАдрес: '+v('o_city'):'')+(v('o_note')?'\nКомментарий: '+v('o_note'):'');
 var t=encodeURIComponent(b),long=t.length>6000,msg=$('ordmsg');
 var go=function(){location.href=how==='ml'?'mailto:'+MAIL+'?subject='+encodeURIComponent('Заказ запчастей — '+v('o_name'))+'&body='+t:how==='vb'?VB+(long?'':'&draft='+t):TG+(long?'':'?text='+t)};
 var note=function(ok){msg.innerHTML=(ok?'Текст заказа скопирован. Если в чате пусто, вставьте его и нажмите «Отправить».':'Нажмите «Отправить» в открывшемся чате.')+' Не открылось? Позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.'};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b).then(function(){note(true);go()},function(){note(false);go()});else{note(false);go()}});
 draw()})();
 (function(){var f=$('ask');if(f)f.addEventListener('submit',function(e){e.preventDefault();location.href=TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+$('a_d').value+'. Устройство: '+$('a_m').value)})})();
-badges();marks();drawFav()})();
+badges();drawFav();marks()})();

@@ -14,6 +14,7 @@ SITE = "https://shop.kandix.by"
 PHONE, TEL = "+375 (29) 321-33-33", "+375293213333"
 ADDR, HOURS = "г. Гомель, ул. Рогачёвская, 13", "Пн–Пт 10:00–18:30, Сб–Вс 10:00–16:00"
 MAIL = "info@kandix.com"
+DELIVERY = 5                      # курьер по Гомелю, р.
 TG, VIBER = f"https://t.me/{TEL}", "viber://chat?number=%2B375293213333"
 PER_PAGE = 48
 E = html.escape
@@ -270,7 +271,7 @@ def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="websi
 <a class="catbtn" id="catbtn" href="/#catalog">{ico("grid", 20)}Каталог</a>
 <nav class="mnav" aria-label="Меню">{"".join(f'<a href="{u}">{n}</a>' for u, n in MENU)}</nav>
 <a class="repair" href="https://kandix.by/">Ремонт техники</a>
-<a class="ic" href="/izbrannoe.html" aria-label="Избранное">{ico("heart")}<b id="favn" hidden></b></a><a class="ic" href="/cart.html" aria-label="Корзина">{ico("cart")}<b id="cartn" hidden></b></a></div>
+<a class="ic" href="/izbrannoe.html" aria-label="Избранное">{ico("heart")}<b id="favn" hidden></b></a><a class="ic" href="/cart.html" aria-label="Корзина">{ico("cart")}<b id="cartn" hidden></b></a><a id="cartsum" href="/cart.html" tabindex="-1" hidden></a></div>
 <div class="in sub"><span>{ADDR}, {HOURS}</span><a href="tel:{TEL}">{PHONE}</a></div></header>
 <div class="srch"><input id="q" type="search" aria-label="Поиск по каталогу" placeholder="Модель, деталь или артикул" autocomplete="off"><div id="res"></div></div>
 <main>{body}</main>
@@ -565,13 +566,17 @@ br += "".join(f"<h2>{E(CATS[(t,)]['full'])}</h2><div class='chips'>" + "".join(f
               for t in ("akkumulyatory_noutbukov", "klaviatury_noutbukov", "kulery_ventilyatory_noutbukov", "bloki_pitaniya_noutbukov") if (t,) in CATS)
 page("/brendy.html", "Бренды", "Запчасти по брендам: Xiaomi, Samsung, iPhone, Huawei, Honor, Realme, Asus, Acer, HP, Lenovo и другие.", br)
 page("/izbrannoe.html", "Избранное", "Избранные товары", '<div id="favs"></div>', NOIDX)
-page("/cart.html", "Корзина", "Корзина", f"""<div id="cart"></div><div id="ordbox" hidden><h2>Оформить заказ</h2><form class="order" id="ord">
-<label>Имя<input id="o_name" autocomplete="name" required></label><label>Телефон<input id="o_phone" type="tel" autocomplete="tel" required></label>
-<label>Как получить<select id="o_way"><option>Самовывоз: Гомель, ул. Рогачёвская, 13</option><option>Курьер по Гомелю, 5 р.</option><option>Европочта по Беларуси</option><option>Установка в сервисе</option></select></label>
-<label>Адрес или отделение Европочты<input id="o_city"></label><label>Комментарий<textarea id="o_note" placeholder="Модель устройства, пожелания"></textarea></label>
-<input id="o_web" name="website" tabindex="-1" autocomplete="off" hidden>
+way = "".join(f'<label class="way"><input type="radio" name="o_way" value="{v}" data-p="{p}"{" checked" if k == 0 else ""}><span><b>{n}</b>{t}</span></label>' for k, (v, p, n, t) in enumerate([
+    ("Самовывоз: Гомель, ул. Рогачёвская, 13", 0, "Самовывоз", "Бесплатно. " + HOURS), ("Курьер по Гомелю", DELIVERY, "Курьер по Гомелю", f"{DELIVERY} р."),
+    ("Европочта по Беларуси", 0, "Европочта", "По Беларуси, оплата при получении"), ("Установка в сервисе", 0, "Установка в сервисе", "Привезёте устройство, поставим деталь")]))
+OUT["/cart.html"] = layout("Корзина | Kandix", f"""{crumbs((), ("Корзина", "/cart.html"))[0]}<h1>Корзина</h1><div class="cartg"><div><div id="cart"></div>
+<div id="ordbox" class="hero" hidden><h2 id="oform">Оформление заказа</h2><form class="order" id="ord"><fieldset><legend>Как получить</legend>{way}</fieldset>
+<label id="adr" hidden><span id="adrt">Адрес</span><input id="o_city" autocomplete="street-address"></label>
+<label>Имя<input id="o_name" autocomplete="name" required></label><label>Телефон<input id="o_phone" type="tel" autocomplete="tel" placeholder="+375 29 123-45-67" required></label>
+<label>Комментарий<textarea id="o_note" placeholder="Модель устройства, пожелания"></textarea></label><input id="o_web" name="website" tabindex="-1" autocomplete="off" hidden>
 <div class="buy"><button class="btn" id="o_send" type="submit" value="crm" hidden>Отправить заказ</button><button class="btn alt" type="submit" value="tg">Отправить в Telegram</button><button class="btn alt" type="submit" value="vb">В Viber</button><button class="btn alt" type="submit" value="ml">Письмом</button></div></form>
-<p id="ordmsg" role="status">Для Telegram, Viber и почты: откроется чат с готовым текстом заказа, останется нажать «Отправить». Или позвоните: <a href="tel:{TEL}">{PHONE}</a>.</p></div>""", NOIDX)
+<p id="ordmsg" role="status">Для Telegram, Viber и почты: откроется чат с готовым текстом заказа, останется нажать «Отправить». Или позвоните: <a href="tel:{TEL}">{PHONE}</a>.</p></div></div>
+<aside id="sum" class="hero" hidden><h2>Ваш заказ</h2><dl><dt>Товары, <span id="s_n"></span></dt><dd id="s_sum"></dd><dt>Доставка</dt><dd id="s_ship"></dd><dt class="all">Итого</dt><dd class="all" id="s_all"></dd></dl><a class="btn" href="#oform">Оформить заказ</a><p class="mut">Оплата при получении или в магазине. Наличие подтвердим по телефону.</p></aside></div>""", "Корзина", "/cart.html", robots=NOIDX)
 OUT["/404.html"] = layout("Страница не найдена | Kandix", f'<h1>Страница не найдена</h1><div class="hero"><p>Возможно, товар сняли с продажи. Найдите деталь через поиск выше или напишите нам: {contact}.</p>'
                           f'<div class="buy"><a class="btn" href="/">Перейти в каталог</a></div></div><nav class="kgrid">{tiles.replace(chr(34) + "#", chr(34) + "/#")}</nav>', "Страница не найдена", "/404.html", robots=NOIDX)
 OUT["/logo.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#12695e" fill-rule="evenodd" d="{MARK}"/></svg>'

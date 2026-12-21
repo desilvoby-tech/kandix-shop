@@ -1,68 +1,109 @@
+/* Исходник: tools/theme/search.js. Меню подставляет tools/upgrade.py */
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)},TG='https://t.me/+375293213333',VB='viber://chat?number=%2B375293213333',MAIL='info@kandix.com';
+var MENU=[["Запчасти для ноутбуков",[["Клавиатуры для ноутбуков","/c/klaviatury_noutbukov/"],["Матрицы для ноутбуков","/c/matritsy_noutbukov/"],["Кулеры для ноутбуков","/c/kulery_ventilyatory_noutbukov/"],["Петли для ноутбуков","/c/petli_noutbukov/"],["Шлейфы матриц для ноутбуков","/c/shleyfy_matrits_noutbukov/"]]],["Память и накопители",[["SSD, HDD и Optibay для ноутбуков","/c/privody_hdd_ssd_optibay_noutbukov/"],["Оперативная память для ноутбуков","/c/pamyat_noutbukov/"],["Флешки USB и карты MicroSD","/c/fleshki_microsd_1/"]]],["Запчасти для телефонов",[["Xiaomi","/c/xiaomi_moduli_zashchitnye_stekla_akkumulyatory/"],["Samsung","/c/samsung_moduli_akkumulyatory/"],["iPhone","/c/apple_iphone_moduli_zashchitnye_stekla_akkumulyatory/"],["Huawei и Honor","/c/huawei_moduli_akkumulyatory/"],["Realme, Vivo, Oppo, Tecno, Infinix, ZTE","/c/zte_moduli_akkumulyatory/"],["Nokia, Lenovo, LG, Sony","/c/nokia_akkumulyatory_dlya_telefonov/"],["Гидрогелевые плёнки для телефонов","/c/gidrogelevye_zashchitnye_plenki_dlya_telefonov/"]]],["Электронные компоненты",[["Разъёмы для ноутбуков, телефонов, планшетов","/c/razemy_noutbukov_telefonov_planshetov_naushnikov_usb/"],["Микросхемы","/c/mikroskhemy/"],["Чипы BGA","/c/chipy_bga/"],["LED-подсветка для телевизоров","/c/led_podsvetka_dlya_tv/"],["Запчасти для Sony PlayStation","/c/zapchasti_pristavok_sony_playstation/"]]],["Аксессуары и кабели",[["USB-кабели для телефонов и планшетов","/c/kabeli_shnury_usb_telefonov_planshetov/"],["Переходники","/c/perekhodniki/"],["Наушники, колонки, аудиоаксессуары","/c/besprovodnye_naushniki/"],["Полезные вещи","/c/poleznye_veshchi/"]]],["Инструменты и расходники",[["Инструмент для ремонта","/c/instrument/"],["Расходные материалы для пайки и ремонта","/c/raskhodnye_materialy_dlya_payki_i_remonta_tekhniki_1/"],["Оборудование для ремонта","/c/oborudovanie/"]]],["Питание и аккумуляторы",[["Аккумуляторы для ноутбуков","/c/akkumulyatory_noutbukov/"],["Блоки питания для ноутбуков","/c/bloki_pitaniya_noutbukov/"],["Универсальные аккумуляторы","/c/universalnye_akkumulyatory/"],["Шнуры для блоков питания ноутбуков","/c/shnury_blokov_pitaniya_noutbukov/"],["Зарядки для телефонов и планшетов","/c/bloki_pitaniya_zaryadki_telefonov_planshetov/"]]]],INFO=[["/delivery.html","Доставка и оплата"],["/garantiya.html","Гарантия"],["/ustanovka.html","Установка"],["/o-magazine.html","О магазине"],["/contacts.html","Контакты"],["https://kandix.by/","Ремонт техники"]];
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var num=function(p){return parseFloat(String(p).replace(',','.'))||0},money=function(n){return n.toFixed(2).replace('.',',')+' р.'};
+var HEART='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></svg>';
+var pic=function(id,f){return f?'/img/'+id+'/'+f:'/kandix-no-photo.png'};
 
-(function(){var i=document.getElementById('q'),r=document.getElementById('res'),d=null;
-function go(){var q=i.value.trim().toLowerCase();if(q.length<2){r.innerHTML='';return}
-if(!d){fetch('/search.json').then(function(x){return x.json()}).then(function(j){d=j;go()});return}
-var w=q.split(/\s+/),o=[];for(var k=0;k<d.length&&o.length<40;k++){var t=d[k][1].toLowerCase(),ok=true;
-for(var m=0;m<w.length;m++)if(t.indexOf(w[m])<0){ok=false;break}if(ok)o.push(d[k])}
-r.innerHTML=o.map(function(x){return '<a href="/p/'+x[0]+'.html"><span>'+x[1].replace(/</g,'&lt;')+'</span><b>'+x[2]+' р.</b></a>'}).join('')||'<div style="padding:8px">Ничего не найдено. Позвоните — подберём: <a href="tel:+375293213333">+375 (29) 321-33-33</a></div>'}
-i.addEventListener('input',go)})();
-var KC={get:function(){try{return JSON.parse(localStorage.getItem('kx_cart')||'[]')}catch(e){return []}},
-set:function(c){try{localStorage.setItem('kx_cart',JSON.stringify(c))}catch(e){}KC.badge()},
-add:function(id,t,p){var c=KC.get(),f=c.filter(function(x){return x.id==id})[0];if(f)f.q++;else c.push({id:id,t:t,p:p,q:1});KC.set(c);KC.flash()},
-badge:function(){var b=document.getElementById('cartbtn'),c=KC.get(),n=0,s=0;c.forEach(function(x){n+=x.q;s+=x.q*parseFloat(String(x.p).replace(',','.'))});
-if(b){b.style.display=n?'block':'none';b.textContent='Корзина: '+n+' шт · '+s.toFixed(2).replace('.',',')+' р.'}},
-flash:function(){var b=document.getElementById('cartbtn');if(b){b.style.transform='scale(1.08)';setTimeout(function(){b.style.transform=''},200)}}};
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.add');if(!a)return;e.preventDefault();
-KC.add(a.getAttribute('data-id'),a.getAttribute('data-t'),a.getAttribute('data-p'));a.textContent='✓ В корзине'});
-KC.badge();
-(function(){var g=document.getElementById('grid'),so=document.getElementById('sort'),st=document.getElementById('stock');if(!g||!so)return;
-var cards=[].slice.call(g.children);function ap(){var v=so.value,only=st&&st.checked,l=cards.slice();
-if(v=='pa')l.sort(function(a,b){return a.dataset.p-b.dataset.p});if(v=='pd')l.sort(function(a,b){return b.dataset.p-a.dataset.p});
-g.innerHTML='';l.forEach(function(c){if(!only||c.dataset.s=='1')g.appendChild(c)})}so.onchange=ap;if(st)st.onchange=ap})();
+/* корзина и избранное: хранятся в браузере покупателя */
+function box(key){var mem=[];return{get:function(){try{var v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return mem}},
+set:function(v){mem=v;try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}badges()}}}
+var cart=box('kx_cart'),fav=box('kx_fav');
+function badge(id,n){var b=$(id);if(b){b.hidden=!n;b.textContent=n}}
+function badges(){badge('cartn',cart.get().reduce(function(s,x){return s+x.q},0));badge('favn',fav.get().length)}
+function marks(){var f=fav.get().map(function(x){return x.id});document.querySelectorAll('.fav').forEach(function(b){var on=f.indexOf(b.dataset.id)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.add,.fav');if(!b||!b.dataset.id)return;e.preventDefault();
+var d=b.dataset,x={id:d.id,t:d.t,p:d.p,a:d.a||''},l;
+if(b.classList.contains('fav')){l=fav.get();var n=l.filter(function(i){return i.id!==x.id});if(n.length===l.length)n.push(x);fav.set(n);marks();drawFav()}
+else{l=cart.get();var f=l.filter(function(i){return i.id===x.id})[0];if(f){f.q++;f.a=x.a}else{x.q=1;l.push(x)}cart.set(l);b.textContent='✓ В корзине'}});
+window.addEventListener('storage',function(){badges();marks()});
 
-;(()=> {
- const selector='.card img.ph-img, .prod img[src^="/img/"]';
- function fallback(img){
-  if(!(img instanceof HTMLImageElement) || !img.matches(selector) ||
-     !img.complete || img.naturalWidth || img.getAttribute('src')==='/kandix-no-photo.png') return;
-  img.alt='Нет фото'+(img.alt?' — '+img.alt:'');
-  img.removeAttribute('srcset');
-  img.style.objectFit='contain';
-  img.src='/kandix-no-photo.png';
- }
- document.addEventListener('error',e=>fallback(e.target),true);
- document.querySelectorAll(selector).forEach(fallback);
-})();
+/* меню каталога */
+(function(){var b=$('catbtn');if(!b)return;var m;b.setAttribute('role','button');b.setAttribute('aria-expanded','false');
+function show(v){if(!m){m=document.createElement('nav');m.id='cmenu';m.setAttribute('aria-label','Каталог');
+var li=function(x){return'<a href="'+x[1]+'">'+esc(x[0])+'</a>'};
+m.innerHTML='<div>'+MENU.map(function(g){return'<section><strong>'+esc(g[0])+'</strong>'+g[1].map(li).join('')+'</section>'}).join('')+'<section><strong>Покупателям</strong>'+INFO.map(function(x){return li([x[1],x[0]])}).join('')+'</section></div>';
+document.querySelector('.top').after(m)}m.hidden=!v;b.setAttribute('aria-expanded',v)}
+b.addEventListener('click',function(e){e.preventDefault();show(!m||m.hidden)});b.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();b.click()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m&&!m.hidden){show(false);b.focus()}});
+document.addEventListener('click',function(e){if(m&&!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))show(false)})})();
 
-;(()=>{
- const main=document.querySelector('main');
- if(!main||!/^\/(p|c)\//.test(location.pathname)||document.getElementById('k-sections'))return;
- const groups=[["Запчасти для ноутбуков",[["Клавиатуры ноутбуков","/c/klaviatury_noutbukov/"],["Матрицы ноутбуков","/c/matritsy_noutbukov/"],["Кулеры (вентиляторы) ноутбуков","/c/kulery_ventilyatory_noutbukov/"],["Петли ноутбуков","/c/petli_noutbukov/"],["Шлейфы матриц ноутбуков","/c/shleyfy_matrits_noutbukov/"]]],["Память и накопители",[["SSD HDD Optibay ноутбуков","/c/privody_hdd_ssd_optibay_noutbukov/"],["Память ноутбуков","/c/pamyat_noutbukov/"],["Флешки USB, MicroSD","/c/fleshki_microsd_1/"]]],["Запчасти для телефонов",[["Xiaomi (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/xiaomi_moduli_zashchitnye_stekla_akkumulyatory/"],["Samsung (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/samsung_moduli_akkumulyatory/"],["Apple iPhone (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/apple_iphone_moduli_zashchitnye_stekla_akkumulyatory/"],["Huawei (дисплеи, аккумуляторы, защитные стекла, чехлы, запчасти)","/c/huawei_moduli_akkumulyatory/"],["Realme, Vivo, Oppo, Tecno, Infinix, ZTE, Meizu (модули, аккумуляторы, защитные стекла, запчасти)","/c/zte_moduli_akkumulyatory/"],["Nokia, Lenovo, LG, Sony, Alcatel (аккумуляторы, запчасти)","/c/nokia_akkumulyatory_dlya_telefonov/"],["Гидрогелевые защитные пленки для телефонов","/c/gidrogelevye_zashchitnye_plenki_dlya_telefonov/"]]],["Электронные компоненты",[["Разъемы ноутбуков, телефонов, планшетов, наушников, USB","/c/razemy_noutbukov_telefonov_planshetov_naushnikov_usb/"],["Микросхемы","/c/mikroskhemy/"],["Чипы BGA","/c/chipy_bga/"],["LED подсветка для ТВ","/c/led_podsvetka_dlya_tv/"],["Запчасти для игровых приставок Sony PlayStation","/c/zapchasti_pristavok_sony_playstation/"]]],["Аксессуары и кабели",[["Кабели - шнуры USB телефонов - планшетов","/c/kabeli_shnury_usb_telefonov_planshetov/"],["Переходники","/c/perekhodniki/"],["Наушники, колонки, аудио аксессуары","/c/besprovodnye_naushniki/"],["Полезные вещи","/c/poleznye_veshchi/"]]],["Инструменты и расходники",[["Инструмент","/c/instrument/"],["Расходные материалы для пайки и ремонта техники","/c/raskhodnye_materialy_dlya_payki_i_remonta_tekhniki_1/"],["Оборудование","/c/oborudovanie/"]]],["Питание и аккумуляторы",[["Аккумуляторные батареи для ноутбуков","/c/akkumulyatory_noutbukov/"],["Блоки питания ноутбуков","/c/bloki_pitaniya_noutbukov/"],["Универсальные аккумуляторы","/c/universalnye_akkumulyatory/"],["Шнуры блоков питания ноутбуков","/c/shnury_blokov_pitaniya_noutbukov/"],["Блоки питания (зарядки) телефонов - планшетов","/c/bloki_pitaniya_zaryadki_telefonov_planshetov/"]]]];
- const current=document.querySelector('main .crumbs a[href^="/c/"]');
- const path=location.pathname.startsWith('/c/')?location.pathname:current?.getAttribute('href')||'';
- const nav=document.createElement('nav');
- nav.id='k-sections';
- nav.setAttribute('aria-label','Разделы каталога');
- const box=document.createElement('details'),title=document.createElement('summary'),grid=document.createElement('div');
- title.textContent='Все категории';
- box.append(title,grid);
- for(const [name,items] of groups){
-  const section=document.createElement('section'),heading=document.createElement('strong');
-  heading.textContent=name;
-  section.append(heading);
-  for(const [label,url] of items){
-   const link=document.createElement('a');
-   link.href=url;
-   link.textContent=label;
-   if(path.startsWith(url)){
-    link.setAttribute('aria-current','location');
-    title.textContent='Все категории · '+name;
-   }
-   section.append(link);
-  }
-  grid.append(section);
- }
- nav.append(box);
- main.prepend(nav);
- nav.addEventListener('keydown',e=>{if(e.key==='Escape'){box.open=false;title.focus()}});
-})();
+/* поиск: по словам, артикулу и привычным русским названиям */
+(function(){var i=$('q'),r=$('res'),d,wait;if(!i)return;
+var S=[['айфон','iphone'],['самсунг','samsung'],['галакси','galaxy'],['сяоми','xiaomi'],['ксяоми','xiaomi'],['ксиоми','xiaomi'],['редми','redmi'],['поко','poco'],['хуавей','huawei'],['хуавэй','huawei'],['хонор','honor'],['реалми','realme'],['техно','tecno'],['инфиникс','infinix'],['асус','asus'],['леново','lenovo'],['асер','acer'],['делл','dell'],['ноут','ноут'],['нот','note'],['про','pro'],['макс','max'],['плюс','plus|+'],
+['дисплей','дисплей|модуль'],['экран','дисплей|модуль|матрица'],['модуль','модуль|дисплей'],['батаре','аккумулятор|батаре'],['акб','аккумулятор|акб'],['зарядк','блок питания|зарядн|сзу'],['стекло','стекл']];
+var norm=function(s){return s.toLowerCase().replace(/ё/g,'е')};
+function words(q){return norm(q).split(/\s+/).filter(Boolean).map(function(w){for(var k=0;k<S.length;k++)if(w===S[k][0]||(S[k][0].length>3&&w.indexOf(S[k][0])===0))return S[k][1].split('|').concat(w);return[w]})}
+function go(){var q=i.value.trim();if(q.length<2){r.innerHTML='';return}
+if(!d){if(!wait){wait=1;fetch('/search.json').then(function(x){return x.json()}).then(function(j){d=j.map(function(x){x.n=norm(x[1]+' '+x[3]);return x});go()}).catch(function(){wait=0;r.innerHTML='<p>Поиск не загрузился. Проверьте интернет и попробуйте ещё раз.</p>'})}return}
+var w=words(q),o=[];d.forEach(function(x){var s=norm(x[3])===norm(q)?100:0;
+for(var m=0;m<w.length;m++){var b=0;w[m].forEach(function(v){var p=x.n.indexOf(v);if(p<0)return;var L=p&&/[a-zа-я0-9]/.test(x.n[p-1]),R=/[a-zа-я0-9]/.test(x.n[p+v.length]||'');
+/* цифры ищем и как целое слово: «11» не должно находить «2011» выше iPhone 11 */
+if(L||R){var re=new RegExp('(^|[^a-zа-я0-9])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-zа-я0-9])');if(re.test(x.n)){L=R=false}}
+b=Math.max(b,!L&&!R?4:!L?2:1)});if(!b)return;s+=b}o.push([s,x])});
+o.sort(function(a,b){return b[0]-a[0]||a[1][1].length-b[1][1].length});
+r.innerHTML=o.slice(0,40).map(function(y){var x=y[1];return'<a href="/p/'+x[0]+'.html"><img loading="lazy" src="'+pic(x[0],x[4])+'" alt=""><span>'+esc(x[1])+'</span><b>'+x[2]+' р.</b></a>'}).join('')||
+'<p>Ничего не нашли. Проверьте модель или <a style="display:inline;padding:0;border:0;color:var(--b)" href="'+TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+q)+'">напишите нам в Telegram</a>, подберём.</p>'}
+var t;i.addEventListener('input',function(){clearTimeout(t);t=setTimeout(go,120)});i.addEventListener('focus',function(){if(i.value&&!r.innerHTML)go()});
+i.addEventListener('keydown',function(e){if(e.key==='Escape'){r.innerHTML=''}if(e.key==='Enter'){var a=r.querySelector('a');if(a)location.href=a.href}});
+document.addEventListener('click',function(e){if(!e.target.closest('.srch'))r.innerHTML=''})})();
+
+/* фильтры категории: данные грузятся только когда понадобились */
+(function(){var g=$('grid'),so=$('sort'),bt=$('fbtn'),fb=$('fbox'),mo=$('more'),cn=$('fcount'),pg=document.querySelector('.pages');if(!g||!so)return;
+var D,P,first=g.innerHTML,shown=48,st={model:'',color:'',type:'',min:'',max:'',sort:'',stock:''},q=new URLSearchParams(location.search);
+Object.keys(st).forEach(function(k){st[k]=q.get(k)||''});
+function load(){return P||(P=fetch(g.dataset.src).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j}).catch(function(){P=0;cn.textContent='Фильтры не загрузились, попробуйте ещё раз';throw 0}))}
+function build(){if(fb.dataset.ok)return;fb.dataset.ok=1;var has=function(k,n){return D.i.some(function(x){return Array.isArray(x[k])?x[k].indexOf(n)>=0:x[k]===n})};
+var sel=function(k,l,a){return a.length>1||st[k]?'<label>'+l+'<select data-k="'+k+'"><option value="">Все</option>'+a.map(function(v){return'<option>'+esc(v)+'</option>'}).join('')+'</select></label>':''};
+fb.innerHTML=sel('model','Модель',D.m)+sel('type','Раздел',D.t)+sel('color','Цвет',D.c.filter(function(v,n){return has(4,n)}))+
+'<label class="n">Цена от, р.<input type="number" min="0" inputmode="decimal" data-k="min"></label><label class="n">до, р.<input type="number" min="0" inputmode="decimal" data-k="max"></label>'+
+(D.i.some(function(x){return!x[6]})?'<label><input type="checkbox" data-k="stock"> Только в наличии</label>':'')+'<button type="button" id="frst">Сбросить</button>';
+fb.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;st[k]=e.target.type==='checkbox'?(e.target.checked?'1':''):e.target.value;shown=48;draw()});
+$('frst').onclick=function(){Object.keys(st).forEach(function(k){st[k]=''});so.value='';sync();draw()};sync()}
+function sync(){fb.querySelectorAll('[data-k]').forEach(function(e){if(e.type==='checkbox')e.checked=!!st[e.dataset.k];else e.value=st[e.dataset.k]});so.value=st.sort}
+function card(x){var a=' data-id="'+x[0]+'" data-t="'+esc(x[1].slice(0,120))+'" data-p="'+x[2]+'" data-a="'+esc(x[7])+'"';
+return'<div class="card"><a href="/p/'+x[0]+'.html">'+(x[9]?'<span class="bdg">Есть установка</span>':'')+'<img class="ph-img" loading="lazy" src="'+pic(x[0],x[8])+'" alt="'+esc(x[1].slice(0,90))+'"><div class="t">'+esc(x[1])+'</div></a><div class="price">'+x[2]+' р.</div><div class="av '+(x[6]?'ok">В наличии':'wait">Под заказ')+'</div><div class="cb"><button class="add"'+a+'>В корзину</button><button class="fav" aria-label="В избранное"'+a+'>'+HEART+'</button></div></div>'}
+function draw(){var on=Object.keys(st).some(function(k){return st[k]}),u=new URLSearchParams();Object.keys(st).forEach(function(k){if(st[k])u.set(k,st[k])});
+history.replaceState(null,'',location.pathname+(on?'?'+u:''));if(pg)pg.hidden=on;
+if(!on){g.innerHTML=first;mo.innerHTML='';cn.textContent='';marks();return}
+var lc=st.model.toLowerCase(),m=D.m.findIndex(function(v){return v.toLowerCase()===lc}),c=D.c.indexOf(st.color),t=D.t.indexOf(st.type),lo=num(st.min),hi=num(st.max)||1e9;
+var l=D.i.filter(function(x){var p=num(x[2]);return(!st.model||x[3].indexOf(m)>=0)&&(!st.color||x[4].indexOf(c)>=0)&&(!st.type||x[5]===t)&&p>=lo&&p<=hi&&(!st.stock||x[6])});
+if(st.sort)l.sort(function(a,b){return(num(a[2])-num(b[2]))*(st.sort==='pa'?1:-1)});
+cn.textContent='Найдено: '+l.length+(st.model?' для '+st.model:'');
+g.innerHTML=l.slice(0,shown).map(card).join('')||'<div class="empty"><b>По этим условиям ничего нет.</b><p>Сбросьте часть фильтров или <a href="'+TG+'">напишите нам</a>, подберём деталь.</p></div>';
+mo.innerHTML=l.length>shown?'<button type="button">Показать ещё '+Math.min(48,l.length-shown)+'</button>':'';if(mo.firstChild)mo.firstChild.onclick=function(){shown+=48;draw()};marks()}
+function open(v){fb.hidden=!v;bt.setAttribute('aria-expanded',v)}
+bt.onclick=function(){if(!fb.hidden)return open(false);load().then(function(){build();open(true)}).catch(function(){})};
+so.onchange=function(){st.sort=so.value;shown=48;load().then(function(){build();draw()}).catch(function(){})};
+if(Object.keys(st).some(function(k){return st[k]}))load().then(function(){build();open(true);draw()}).catch(function(){})})();
+
+/* фото товара */
+(function(){var a=document.querySelector('.gal .main');if(!a)return;var im=a.querySelector('img'),z;
+document.querySelectorAll('.thumbs button').forEach(function(b){b.onclick=function(){im.src=a.href=b.dataset.u}});
+a.onclick=function(e){if(!window.HTMLDialogElement)return;e.preventDefault();if(!z){z=document.createElement('dialog');z.id='zoom';z.innerHTML='<img alt="">';z.onclick=function(){z.close()};document.body.append(z)}z.firstChild.src=a.href;z.firstChild.alt=im.alt;z.showModal()}})();
+document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.getAttribute('src')!=='/kandix-no-photo.png')i.src='/kandix-no-photo.png'},true);
+
+/* страница избранного */
+function drawFav(){var el=$('favs');if(!el)return;var l=fav.get();el.innerHTML=l.length?l.map(function(x){var a=' data-id="'+esc(x.id)+'" data-t="'+esc(x.t)+'" data-p="'+esc(x.p)+'" data-a="'+esc(x.a||'')+'"';
+return'<div class="cart-row"><a class="t" href="/p/'+esc(x.id)+'.html">'+esc(x.t)+'</a><b>'+esc(x.p)+' р.</b><button class="btn sm add" style="width:auto;color:#fff;background:var(--b)"'+a+'>В корзину</button><button class="fav on" aria-label="Убрать из избранного"'+a+'>'+HEART+'</button></div>'}).join(''):
+'<p>Здесь будут товары, которые вы отметите сердечком.</p><div class="buy"><a class="btn" href="/">Перейти в каталог</a></div>'}
+
+/* корзина и заказ */
+(function(){var el=$('cart');if(!el)return;
+function draw(){var c=cart.get(),s=0;$('ordbox').hidden=!c.length;
+if(!c.length){el.innerHTML='<p>Корзина пуста.</p><div class="buy"><a class="btn" href="/">Перейти в каталог</a></div>';return}
+el.innerHTML=c.map(function(x,i){var p=num(x.p);s+=p*x.q;return'<div class="cart-row"><a class="t" href="/p/'+esc(x.id)+'.html">'+esc(x.t)+'</a><span>'+esc(x.p)+' р.</span><input type="number" min="1" aria-label="Количество" value="'+x.q+'" data-i="'+i+'"><b>'+money(p*x.q)+'</b><button aria-label="Удалить" data-del="'+i+'">✕</button></div>'}).join('')+'<div class="cart-row"><span class="t"><b>Итого</b> без доставки</span><b>'+money(s)+'</b></div>'}
+el.addEventListener('change',function(e){var i=e.target.dataset.i;if(i==null)return;var c=cart.get();c[i].q=Math.max(1,parseInt(e.target.value,10)||1);cart.set(c);draw()});
+el.addEventListener('click',function(e){var i=e.target.dataset.del;if(i==null)return;var c=cart.get();c.splice(i,1);cart.set(c);draw()});
+$('ord').addEventListener('submit',function(e){e.preventDefault();var s=0,v=function(i){return $(i).value.trim()},how=(e.submitter&&e.submitter.value)||'tg';
+var L=cart.get().map(function(x,n){s+=num(x.p)*x.q;return(n+1)+'. '+x.t+(x.a?' (арт. '+x.a+')':'')+' — '+x.q+' шт × '+x.p+' р.'});
+var b='Заказ с shop.kandix.by\n\n'+L.join('\n')+'\n\nИтого: '+money(s)+' без доставки\n\nИмя: '+v('o_name')+'\nТелефон: '+v('o_phone')+'\nПолучение: '+v('o_way')+(v('o_city')?'\nАдрес: '+v('o_city'):'')+(v('o_note')?'\nКомментарий: '+v('o_note'):'');
+var t=encodeURIComponent(b),long=t.length>6000,msg=$('ordmsg');
+var go=function(){location.href=how==='ml'?'mailto:'+MAIL+'?subject='+encodeURIComponent('Заказ запчастей — '+v('o_name'))+'&body='+t:how==='vb'?VB+(long?'':'&draft='+t):TG+(long?'':'?text='+t)};
+var note=function(ok){msg.innerHTML=(ok?'Текст заказа скопирован. Если в чате пусто, вставьте его и нажмите «Отправить».':'Нажмите «Отправить» в открывшемся чате.')+' Не открылось? Позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.'};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b).then(function(){note(true);go()},function(){note(false);go()});else{note(false);go()}});
+draw()})();
+(function(){var f=$('ask');if(f)f.addEventListener('submit',function(e){e.preventDefault();location.href=TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+$('a_d').value+'. Устройство: '+$('a_m').value)})})();
+badges();marks();drawFav()})();

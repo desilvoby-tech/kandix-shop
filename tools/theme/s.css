@@ -1,0 +1,89 @@
+/* Палитра, шрифт, скругления и тени магазина Kandix — менять здесь */
+:root{--d:#16222c;--a:#1ea896;--b:#12695e;--soft:#ebf6f4;--g:#f2f5f7;--t:#1b2733;--m:#526879;--line:#dfe7ed;--ok:#13803b;--w:#a35200;--r:12px;--sh:0 6px 18px #16222c14}
+*{box-sizing:border-box}html{scroll-padding-top:80px}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--t);background:var(--g)}
+[hidden]{display:none!important}a{color:var(--b);text-decoration:none}a:hover{text-decoration:underline}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.top{background:var(--d);color:#fff}.top a{color:#fff}.top .in{display:flex;gap:18px;align-items:center;padding:12px 16px;max-width:1200px;margin:auto}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:.5px}.logo:hover{text-decoration:none}.logo small{display:block;font-weight:400;font-size:12px;opacity:.8;letter-spacing:0}
+.catbtn{display:flex;gap:8px;align-items:center;background:var(--b);padding:10px 16px;border-radius:10px;font-weight:700}.catbtn:hover{text-decoration:none;background:#0f5a51}
+.mnav{display:flex;gap:18px;font-size:15px;margin-right:auto;white-space:nowrap}.logo{white-space:nowrap}.repair{border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:15px;white-space:nowrap}
+.ic{position:relative;display:grid;place-items:center;width:44px;height:44px}.ic b{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--a);color:#06231f;font-size:12px;line-height:19px;text-align:center}
+.top .sub{padding-top:0;font-size:14px;justify-content:space-between;color:#cdd6e0}.top .sub a{font-weight:700;font-size:16px;white-space:nowrap}
+#cmenu{background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--sh)}#cmenu>div{max-width:1200px;margin:auto;padding:18px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+#cmenu strong{display:block;margin-bottom:6px}#cmenu a{display:flex;align-items:center;gap:10px;padding:5px 7px;border-radius:6px;font-size:15px;color:var(--t)}#cmenu a:hover{background:var(--soft);text-decoration:none}
+#cmenu a[href^="/c/"]:before{content:"";flex:none;width:40px;height:40px;background:var(--photo) var(--at)/400% 400% no-repeat}
+.srch{position:sticky;top:0;z-index:40;background:var(--g);max-width:1200px;margin:auto;padding:12px 16px 8px}.srch input{width:100%;padding:12px 14px;font-size:17px;border:1px solid #b9c5cf;border-radius:10px;background:#fff}
+#res{position:absolute;left:16px;right:16px;max-height:70vh;overflow:auto;background:#fff;border-radius:0 0 10px 10px;box-shadow:var(--sh)}#res a{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid #eef1f4;color:var(--t);font-size:15px}
+#res a:hover,#res a:focus{background:var(--soft);text-decoration:none}#res img{width:44px;height:44px;object-fit:contain}#res b{white-space:nowrap}#res p{margin:0;padding:12px}
+main{max-width:1200px;margin:8px auto;padding:0 16px}h1{font-size:28px;line-height:1.25;margin:8px 0 12px;text-wrap:balance}h2{font-size:21px;line-height:1.3;margin:26px 0 12px}
+.crumbs{font-size:14px;color:var(--m);margin:6px 0}.crumbs a{color:var(--m)}.crumbs span{color:var(--t)}.mut{color:var(--m);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.minis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;color:var(--t)}.card:hover{border-color:var(--a)}.card a{color:var(--t)}.card:hover,.card a:hover{text-decoration:none}
+.card .ph-img{display:block;width:100%;height:150px;object-fit:contain;margin-bottom:8px}.card .t{font-size:14px;line-height:1.4;height:4.2em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.minis .ph-img{height:110px}.price{font-weight:800;font-size:20px;margin-top:auto}.price.big{font-size:32px;margin:8px 0 0}.minis .price{font-size:17px}.av{font-size:14px}.av.ok{color:var(--ok)}.av.wait{color:var(--w)}
+.bdg{position:absolute;top:8px;left:8px;background:var(--soft);color:var(--b);font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px}
+.cb{display:flex;gap:6px}.cb .add{flex:1;min-height:44px;border:0;border-radius:8px;background:var(--b);color:#fff;font-weight:700}.fav{display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--m);width:44px;min-height:44px}.fav.on{color:#c22f45;border-color:#c22f45}.fav.on svg{fill:currentColor}
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:block;color:var(--t);overflow-wrap:break-word}.sec:hover{border-color:var(--a);text-decoration:none}.sec b{display:block}.sec span{color:var(--m);font-size:14px}
+.subs{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:18px}.sec .cat-img{display:block;width:100%;height:110px;object-fit:contain;margin-bottom:8px}
+.prod{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}.prod h1{margin-top:0;font-size:25px;overflow-wrap:anywhere}.gal .ph-img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain}.gal .main{cursor:zoom-in}
+.thumbs{display:flex;gap:8px;margin-top:10px}.thumbs button{padding:4px;background:#fff;border:1px solid var(--line);border-radius:8px}.thumbs img{display:block;width:64px;height:64px;object-fit:contain}.sku{color:var(--m)}.sku b{color:var(--t)}
+#zoom{border:0;border-radius:var(--r);padding:0;max-width:96vw;max-height:96vh}#zoom img{display:block;max-width:96vw;max-height:92vh;width:auto;height:auto}#zoom::backdrop{background:#16222ccc}
+.buy{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.btn{display:inline-grid;place-items:center;min-height:48px;padding:10px 20px;border:2px solid var(--b);border-radius:10px;font-weight:700;background:var(--b);color:#fff}.btn.alt{background:#fff;color:var(--b)}.btn.fav{width:52px;padding:0}.btn.fav.on{color:#c22f45}.btn.sm{min-height:44px;padding:6px 14px}.btn:hover{text-decoration:none;filter:brightness(.95)}
+.facts{list-style:none;margin:0;padding:0;font-size:15px}.facts li{display:flex;gap:10px;margin:8px 0}.facts svg{flex:none;color:var(--a);margin-top:2px}
+.note{display:flex;gap:14px;background:var(--soft);border-radius:10px;padding:14px;font-size:15px;margin:16px 0 0}.note svg{flex:none;color:var(--b)}.note p{margin:4px 0 10px}
+.info{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:4px 22px 18px;margin-top:14px}.info h2{margin-top:18px}.info p{max-width:75ch;overflow-wrap:anywhere}table.sp{border-collapse:collapse;width:100%;max-width:720px;font-size:15px}table.sp td{padding:8px;border-bottom:1px solid #eef1f4;overflow-wrap:anywhere}table.sp td:first-child{color:var(--m);width:45%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}.chips b{font-size:15px}.chips a{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}.chips a:hover{border-color:var(--a);text-decoration:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.tools select,.tools button,#fbox select,#fbox input[type=number],#more button{min-height:44px;font-size:15px;background:#fff;padding:6px 12px;border-radius:8px;border:1px solid #b9c5cf}.tools button[aria-expanded=true]{border-color:var(--b);color:var(--b)}#fcount{color:var(--m);font-size:15px}
+#fbox{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}#fbox label{font-size:14px;color:var(--m)}#fbox select,#fbox input[type=number]{display:block;color:var(--t);margin-top:4px;width:200px;max-width:100%}#fbox input[type=number]{width:110px}#fbox button{min-height:44px;border:0;background:none;color:var(--b);font-weight:600}
+#more{text-align:center;margin:16px 0}#more button{color:var(--b);font-weight:700;padding:6px 24px}.empty{grid-column:1/-1;background:#fff;border-radius:var(--r);padding:24px}
+.pages{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}.pages a,.pages b,.pages span{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:8px}.pages a{background:#fff;border:1px solid var(--line)}.pages b{background:var(--b);color:#fff}
+.cat-intro{color:var(--m);margin:0 0 16px;max-width:80ch}.faq details{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:12px 16px}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0;max-width:75ch}
+.hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:16px}.hero h2:first-child{margin-top:0}.hero p{margin:8px 0;max-width:75ch}
+.banner{background:var(--d);color:#fff;border-radius:16px;padding:34px 36px;margin:6px 0 14px}.banner h1{font-size:34px;margin:0 0 10px;max-width:24ch}.banner p{color:#d5dee6;max-width:60ch;margin:0}.banner .buy{margin:20px 0 0}.banner .btn:not(.alt){background:var(--a);border-color:var(--a);color:#06231f}
+.k-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.k-benefits a{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:4px;color:var(--t)}.k-benefits a:hover{border-color:var(--a);text-decoration:none}.k-benefits svg{color:var(--a)}.k-benefits span{color:var(--m);font-size:14px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kc{display:flex;flex-direction:column;background:#fff;color:var(--t);border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow-wrap:break-word}.kc:hover{border-color:var(--a);box-shadow:var(--sh);text-decoration:none}
+.art{height:142px;display:grid;place-items:center;margin-bottom:12px}.art img,.art i{width:142px;height:142px;object-fit:contain}.art i{background:url(/categories/kandix-grid.png) no-repeat;background-size:200% 200%}.kc strong{font-size:17px;line-height:1.25}.kc span{color:var(--m);font-size:14px;margin:6px 0 14px}.kc em{margin-top:auto;color:var(--b);background:var(--soft);border-radius:6px;padding:6px 10px;font:600 14px system-ui}.kc em b{float:right}
+.kg,.pick{padding-top:26px}.kg h2,.pick h2{display:inline-block;margin:0}.kg>a,.pick>a{float:right;font-size:15px;padding-top:4px}.kg .grid,.pick .grid{margin-top:12px}.kg .sec:before{content:"";display:block;width:124px;height:124px;background:var(--photo) var(--at)/400% 400% no-repeat;margin:0 auto 12px}
+footer{background:var(--d);color:#cdd6e0;margin-top:34px}footer .in{max-width:1200px;margin:auto;padding:22px 16px;font-size:14px}footer a{color:#fff}.fl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;font-size:15px}.fl a{padding:4px 0}.mbar{display:none}
+.cart-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f4}.cart-row .t{flex:1;overflow-wrap:anywhere}.cart-row input{width:64px;min-height:44px;padding:4px 8px;border:1px solid #b9c5cf;border-radius:8px}.cart-row button{width:44px;height:44px;border:0;background:none;color:var(--m)}.cart-row b{white-space:nowrap}
+form.order{max-width:560px}form.order label{display:block;margin:12px 0;font-size:15px;color:var(--m)}form.order input,form.order textarea,form.order select{display:block;width:100%;min-height:46px;padding:10px;margin-top:4px;border:1px solid #b9c5cf;border-radius:8px;background:#fff;color:var(--t)}
+.hero p a:not(.btn),.note p a,.facts a,.fit a,.cat-intro a,#ordmsg a,.faq p a,footer .in>a{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:1080px){.mnav{display:none}.repair{margin-left:auto}#cmenu>div{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){body{padding-bottom:58px}.top .in{gap:8px;padding:10px 12px}.repair{display:none}.logo small{display:none}.logo{font-size:19px;margin-right:auto}.catbtn{padding:10px 12px}.top .sub{font-size:13px}.top .sub a{font-size:14px}
+.srch{padding:8px 12px 6px}#res{left:12px;right:12px}main{padding:0 12px}h1{font-size:23px}.kgrid,.k-benefits,.grid,.minis,.subs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,.sec,.kc{padding:10px}.card .ph-img{height:120px}
+.prod{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}.prod h1{font-size:20px}.gal .ph-img{max-height:300px}.info{padding:2px 14px 14px}.banner{padding:22px 18px}.banner h1{font-size:25px}.art,.art img,.art i{height:105px}.art img,.art i{width:105px}.kg .sec:before{width:100px;height:100px}
+#cmenu>div{grid-template-columns:minmax(0,1fr)}#fbox label,#fbox select{width:100%}#fbox label.n{width:calc(50% - 6px)}#fbox input[type=number]{width:100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-12px;padding-bottom:4px}.chips a,.chips b{white-space:nowrap;flex:none}.hero .chips{flex-wrap:wrap}.prod .btn{padding:10px 14px}.prod .btn.fav{padding:0}.cart-row{flex-wrap:wrap}.cart-row .t{flex-basis:100%}
+.mbar{position:fixed;z-index:45;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line)}.mbar a{display:flex;gap:6px;align-items:center;justify-content:center;min-height:56px;font-size:14px;font-weight:600}}
+@media(max-width:400px){.cb .add{font-size:14px;padding:0 4px}.sub span{font-size:12px}}
+a[href="/c/klaviatury_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:0% 0%}
+a[href="/c/matritsy_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 0%}
+a[href="/c/kulery_ventilyatory_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 0%}
+a[href="/c/petli_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:100% 0%}
+a[href="/c/shleyfy_matrits_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:0% 33.333333333333336%}
+a[href="/c/privody_hdd_ssd_optibay_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 33.333333333333336%}
+a[href="/c/pamyat_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 33.333333333333336%}
+a[href="/c/fleshki_microsd_1/"]{--photo:url("/categories/parts-0.png");--at:100% 33.333333333333336%}
+a[href="/c/xiaomi_moduli_zashchitnye_stekla_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:0% 66.66666666666667%}
+a[href="/c/samsung_moduli_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 66.66666666666667%}
+a[href="/c/apple_iphone_moduli_zashchitnye_stekla_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 66.66666666666667%}
+a[href="/c/huawei_moduli_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:100% 66.66666666666667%}
+a[href="/c/zte_moduli_akkumulyatory/"]{--photo:url("/categories/parts-0.png");--at:0% 100%}
+a[href="/c/nokia_akkumulyatory_dlya_telefonov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 100%}
+a[href="/c/gidrogelevye_zashchitnye_plenki_dlya_telefonov/"]{--photo:url("/categories/parts-0.png");--at:66.66666666666667% 100%}
+a[href="/c/razemy_noutbukov_telefonov_planshetov_naushnikov_usb/"]{--photo:url("/categories/parts-0.png");--at:100% 100%}
+a[href="/c/mikroskhemy/"]{--photo:url("/categories/parts-1.png");--at:0% 0%}
+a[href="/c/chipy_bga/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 0%}
+a[href="/c/led_podsvetka_dlya_tv/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 0%}
+a[href="/c/zapchasti_pristavok_sony_playstation/"]{--photo:url("/categories/parts-1.png");--at:100% 0%}
+a[href="/c/kabeli_shnury_usb_telefonov_planshetov/"]{--photo:url("/categories/parts-1.png");--at:0% 33.333333333333336%}
+a[href="/c/perekhodniki/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 33.333333333333336%}
+a[href="/c/besprovodnye_naushniki/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 33.333333333333336%}
+a[href="/c/poleznye_veshchi/"]{--photo:url("/categories/parts-1.png");--at:100% 33.333333333333336%}
+a[href="/c/instrument/"]{--photo:url("/categories/parts-1.png");--at:0% 66.66666666666667%}
+a[href="/c/raskhodnye_materialy_dlya_payki_i_remonta_tekhniki_1/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 66.66666666666667%}
+a[href="/c/oborudovanie/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 66.66666666666667%}
+a[href="/c/akkumulyatory_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:100% 66.66666666666667%}
+a[href="/c/bloki_pitaniya_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:0% 100%}
+a[href="/c/universalnye_akkumulyatory/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 100%}
+a[href="/c/shnury_blokov_pitaniya_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 100%}
+a[href="/c/bloki_pitaniya_zaryadki_telefonov_planshetov/"]{--photo:url("/categories/parts-1.png");--at:100% 100%}

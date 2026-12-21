@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 Водяной знак на крупные фото. Чистые исходники img/<товар>/ не меняются.
-    python3 tools/watermark.py                                      # логотип Kandix + shop.kandix.com -> wm/ (для магазина)
+    python3 tools/watermark.py                                      # логотип Kandix + shop.kandix.by -> wm/ (для магазина)
     python3 tools/watermark.py --brand abisto --out ../abisto-foto  # те же фото с логотипом и адресом abisto.by
-    python3 tools/watermark.py --text shop.kandix.by                # другой адрес в знаке
+    python3 tools/watermark.py --text example.by                    # другой адрес в знаке
 Логотипы: tools/theme/logo-kandix.png и logo-abisto.png.
 Повторный запуск обрабатывает только новые и изменённые фото. При смене текста переделывает все.
 Крупный исходник, если есть, лежит рядом как 1-big.jpg.
@@ -20,7 +20,7 @@ STYLE = "3"                                        # увеличить при �
 SKIP = {"bn5x_akkumulyatornaya_batareya_deji_dlya_xiaomi_redmi_14c_poco_c75_5060mah"}
 
 
-BRANDS = {"kandix": "shop.kandix.com", "abisto": "abisto.by"}
+BRANDS = {"kandix": "shop.kandix.by", "abisto": "abisto.by"}
 
 
 def mark(size, brand, text):

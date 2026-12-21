@@ -17,7 +17,7 @@
 ## Фото и водяной знак
 - `img/<slug>/1.jpg` … `5.jpg` — чистые фото без знака: превью в списках и исходники. `1-big.jpg` — крупный чистый исходник, если есть.
 - `wm/<slug>/1.webp` — крупное фото со знаком, показывается в карточке товара. Руками не править.
-- `python3 tools/watermark.py` — логотип Kandix и адрес shop.kandix.com. Другой адрес: `--text shop.kandix.by`.
+- `python3 tools/watermark.py` — логотип Kandix и адрес shop.kandix.by. Другой адрес: `--text example.by`.
 - `python3 tools/watermark.py --brand abisto --out ../abisto-foto` — те же фото с логотипом Абисто и адресом abisto.by.
 - Порядок после новых фото: `watermark.py`, затем `upgrade.py`. Готовит фото NOUT-6 (`~/shopimg/shopimg2.py`).
 

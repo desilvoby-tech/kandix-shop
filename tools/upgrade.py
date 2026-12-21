@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = "https://shop.kandix.by"
 PHONE, TEL = "+375 (29) 321-33-33", "+375293213333"
-ADDR, HOURS = "г. Гомель, ул. Рогачёвская, 13", "с 09:00 до 20:00"
+ADDR, HOURS = "г. Гомель, ул. Рогачёвская, 13", "Пн–Пт 10:00–18:30, Сб–Вс 10:00–16:00"
 MAIL = "info@kandix.com"
 TG, VIBER = f"https://t.me/{TEL}", "viber://chat?number=%2B375293213333"
 PER_PAGE = 48
@@ -512,12 +512,12 @@ for gid, nm, sub, art, cs in GROUPS:
 tiles += ('<a class="kc" href="https://kandix.by/"><div class="art"><i style="background-position:100% 100%"></i></div><strong>Ремонт и сервис</strong><span>Ремонт и установка деталей в Гомеле</span>'
           '<em>Сайт сервиса <b aria-hidden="true">→</b></em></a>')
 ben = "".join(f'<a href="{u}">{pic(i)}<span><b>{a}</b>{b}</span></a>' for u, i, a, b in [
-    ("/delivery.html", "dostavka", "Доставка", "По Гомелю 5 р., по Беларуси Европочтой"), ("/contacts.html", "samovyvoz", "Самовывоз", "Ул. Рогачёвская, 13, с 09:00 до 20:00"),
+    ("/delivery.html", "dostavka", "Доставка", "По Гомелю 5 р., по Беларуси Европочтой"), ("/contacts.html", "samovyvoz", "Самовывоз", "Ул. Рогачёвская, 13. Пн–Пт до 18:30, Сб–Вс до 16:00"),
     ("/delivery.html", "oplata", "Оплата", "При получении или в магазине"), ("/cart.html", "zakaz", "Онлайн-заказ", "Оформляйте на сайте в любое время"),
     ("/garantiya.html", "garantiya", "Гарантия", "На запчасти и на работу сервиса"), (TG, "podderzhka", "Поможем выбрать", "По телефону, в Telegram и Viber"),
     ("/novinki.html" if news else "#catalog", "novinki", "Новинки", "Свежие поступления"), ("https://kandix.by/otzyvy/", "otzyvy", "Отзывы", "Что говорят о сервисе")])
 biz = {"@context": "https://schema.org", "@type": "Store", "@id": SITE + "/#store", "name": "Kandix", "url": SITE + "/", "telephone": TEL, "email": MAIL, "image": SITE + "/og-kandix.png",
-       "logo": SITE + "/logo.svg", "priceRange": "BYN", "currenciesAccepted": "BYN", "openingHours": "Mo-Su 09:00-20:00", "sameAs": ["https://kandix.by/"],
+       "logo": SITE + "/logo.svg", "priceRange": "BYN", "currenciesAccepted": "BYN", "openingHours": ["Mo-Fr 10:00-18:30", "Sa-Su 10:00-16:00"], "sameAs": ["https://kandix.by/"],
        "address": {"@type": "PostalAddress", "streetAddress": "ул. Рогачёвская, 13", "addressLocality": "Гомель", "addressCountry": "BY"}}
 home = (f'<div class="banner"><div><h1>Запчасти для ремонта телефонов и ноутбуков в Гомеле</h1><p>{goods(len(items))}. Купите деталь, а мы установим её в сервисе Kandix. При заказе ремонта диагностика бесплатна, на работу даём гарантию.</p>'
         f'<div class="buy"><a class="btn" href="/ustanovka.html">Установка в сервисе</a><a class="btn alt" href="{TG}">Подобрать деталь в Telegram</a></div></div></div>'

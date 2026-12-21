@@ -136,6 +136,7 @@ COLORS = [("Чёрный", r"ч[её]рн|\bblack"), ("Белый", r"\bбел(�
           ("Фиолетовый", r"фиолет|сирен|purple|лаванд"), ("Жёлтый", r"ж[её]лт|yellow"), ("Прозрачный", r"прозрачн")]
 
 
+LABELS = json.load(open(HERE + "/labels.json")) if os.path.exists(HERE + "/labels.json") else {}   # метки поставщика (tools/labels.py)
 STUBS = {"31effe9d863e368f5d2cef81002d9c87"}         # картинка-заглушка «нет фото», лежит у части товаров вместо снимка
 
 
@@ -163,13 +164,19 @@ def load():
         t = it["title"].lower()
         it["colors"] = [n for n, r in COLORS if re.search(r, t)] or [n for n, r in COLORS for k, v in specs if k == "Цвет" and re.search(r, v.lower())]
         d = f"{ROOT}/img/{slug}"
-        ph = sorted(x for x in os.listdir(d) if re.search(r"\.(jpe?g|png|webp)$", x, re.I)) if os.path.isdir(d) else []
-        it["ph"] = []
+        ph = sorted(x for x in os.listdir(d) if re.fullmatch(r"[1-5]\.(jpe?g|png|webp)", x, re.I)) if os.path.isdir(d) else []
+        it["ph"], it["big"], it["label"] = [], [], LABELS.get(slug, "")
         for x in ph[:5]:
             if os.path.getsize(f"{d}/{x}") < 40000 and hashlib.md5(open(f"{d}/{x}", "rb").read()).hexdigest() in STUBS:
                 continue
             with Image.open(f"{d}/{x}") as im:
                 it["ph"].append((f"/img/{slug}/{x}", *im.size))
+            big = f"/wm/{slug}/{x.split('.')[0]}.webp"                 # крупное фото со знаком (tools/watermark.py)
+            if os.path.exists(ROOT + big):
+                with Image.open(ROOT + big) as im:
+                    it["big"].append((big, *im.size))
+            else:
+                it["big"].append(it["ph"][-1])
         items.append(it)
     canon = {}
     for it in items:                                     # один регистр для одинаковых моделей
@@ -238,8 +245,8 @@ def ico(n, s=24):
             f'stroke-linejoin="round" aria-hidden="true">{ICON[n]}</svg>')
 
 
-LOGO = ('<svg class="mark" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1ea896"/>'
-        '<path d="M20 14v36M46 14L22 34M30 28l17 22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+MARK = "M92.8 20.4L91.1 20.2L87.8 21.1L85.3 21.2L84.4 21.0L82.9 19.6L82.1 19.5L79.8 21.4L77.3 24.4L77.9 25.6L81.8 30.9L84.6 36.7L86.6 43.7L86.9 52.0L86.5 56.7L84.6 63.2L82.5 67.8L80.8 70.5L77.1 75.3L73.8 78.4L67.9 82.4L63.4 84.6L56.7 86.5L52.2 86.9L43.7 86.6L39.6 85.6L35.5 84.1L34.6 84.2L22.1 92.1L21.4 92.9L22.1 93.9L26.9 96.7L28.1 97.0L33.2 92.7L34.0 92.3L35.4 92.3L42.5 94.6L43.2 95.5L43.9 98.1L56.0 98.1L56.8 95.3L57.3 94.6L64.1 92.4L65.9 92.3L67.4 93.2L71.2 96.7L72.4 97.0L79.6 92.8L79.7 91.1L78.8 87.7L78.8 84.9L79.0 84.2L83.8 79.3L84.8 78.8L85.8 78.7L92.2 79.7L93.2 79.1L96.7 73.0L97.0 71.8L92.5 66.4L92.3 64.6L94.6 57.4L95.5 56.7L98.1 56.0L98.1 43.9L95.3 43.1L94.5 42.4L92.4 35.8L92.3 34.0L92.7 33.2L97.0 28.1L96.9 27.2ZM49.9 93.3L50.6 93.5L51.4 94.8L51.2 96.2L50.3 97.1L49.3 96.9L48.5 95.6L48.8 93.9ZM93.5 49.3L94.3 48.7L95.6 48.5L96.9 49.3L97.1 50.3L96.2 51.2L94.8 51.4L93.5 50.6ZM94.3 1.8L92.2 1.8L91.5 2.8L28.5 43.3L28.3 44.1L28.7 44.8L42.1 58.1L42.5 59.0L42.4 59.9L41.7 61.0L6.1 97.1L5.6 98.1L7.8 98.1L8.3 97.2L71.5 56.5L71.6 55.7L57.8 41.8L57.4 40.9L57.5 40.0L58.2 38.9L93.9 2.7ZM77.9 6.0L73.0 3.2L71.8 2.9L66.7 7.2L65.9 7.6L64.6 7.6L57.4 5.4L56.7 4.4L56.0 1.8L43.9 1.8L43.1 4.6L42.4 5.4L35.8 7.5L34.0 7.6L32.5 6.7L28.7 3.2L27.5 2.9L20.4 7.1L20.2 8.8L21.1 12.1L21.2 15.0L20.8 15.8L16.1 20.6L15.4 21.1L14.1 21.2L7.7 20.2L6.7 20.8L3.2 26.9L2.9 28.1L7.2 33.2L7.6 34.0L7.6 35.4L5.4 42.5L4.4 43.2L1.8 43.9L1.8 56.0L4.6 56.8L5.4 57.5L7.5 64.1L7.6 65.9L7.2 66.7L2.9 71.8L3.0 72.7L7.1 79.6L8.8 79.7L12.1 78.8L14.7 78.7L15.8 79.1L17.1 80.3L17.9 80.4L20.1 78.5L22.6 75.5L22.2 74.6L20.0 71.8L17.3 67.6L14.4 60.6L13.3 56.2L13.0 47.8L13.4 43.2L15.4 36.4L17.3 32.2L19.2 29.2L22.8 24.7L26.7 21.1L32.1 17.4L36.7 15.3L43.2 13.4L47.5 13.0L56.3 13.3L60.4 14.3L64.4 15.8L65.4 15.7L77.9 7.8L78.5 7.1ZM2.9 49.4L4.0 48.6L5.1 48.5L6.0 48.8L6.6 50.0L6.0 51.1L4.4 51.4L3.0 50.6ZM49.6 2.9L50.6 3.0L51.4 4.4L51.1 6.0L50.0 6.6L49.3 6.4L48.5 5.1L48.8 3.7Z"      # знак Kandix: шестерёнка с молнией, контур с kandix.by
+LOGO = f'<svg class="mark" width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><path fill="#1ea896" fill-rule="evenodd" d="{MARK}"/></svg>'
 MENU = [("/delivery.html", "Доставка и оплата"), ("/garantiya.html", "Гарантия"), ("/ustanovka.html", "Установка"),
         ("/o-magazine.html", "О магазине"), ("/contacts.html", "Контакты")]
 VER = ""
@@ -262,7 +269,7 @@ def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="websi
 <div class="in sub"><span>{ADDR}, {HOURS}</span><a href="tel:{TEL}">{PHONE}</a></div></header>
 <div class="srch"><input id="q" type="search" aria-label="Поиск по каталогу" placeholder="Модель, деталь или артикул" autocomplete="off"><div id="res"></div></div>
 <main>{body}</main>
-<footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("https://kandix.by/", "Ремонт техники")])}</div>
+<footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("/hity.html", "Хиты продаж"), ("/novinki.html", "Новинки"), ("https://kandix.by/", "Ремонт техники")])}</div>
 <b>Kandix</b> — {ADDR}. Тел. <a href="tel:{TEL}">{PHONE}</a>, <a href="mailto:{MAIL}">{MAIL}</a>. {HOURS}.<br>
 Цены указаны в белорусских рублях. Наличие и сроки поставки уточняйте по телефону. Информация на сайте не является публичной офертой.</div></footer>
 <div class="mbar"><a href="tel:{TEL}">{ico("phone", 20)}Позвонить</a><a href="{TG}">{ico("send", 20)}Telegram</a><a href="{VIBER}">{ico("chat", 20)}Viber</a></div>
@@ -280,8 +287,11 @@ def data(it):
     return f'data-id="{it["slug"]}" data-t="{E(it["title"][:120])}" data-p="{price(it["price"])}" data-a="{E(it["sku"])}"'
 
 
+LAB = {"hit": '<span class="bdg hit">Хит</span>', "new": '<span class="bdg new">Новинка</span>'}
+
+
 def card(it, eager=False):
-    badge = '<span class="bdg">Есть установка</span>' if CATS[it["path"]]["kind"] in INSTALL else ""
+    badge = LAB.get(it["label"]) or ('<span class="bdg">Есть установка</span>' if CATS[it["path"]]["kind"] in INSTALL else "")
     return (f'<div class="card" data-p="{it["price"]:.2f}" data-s="{int(it["ok"])}"><a href="/p/{it["slug"]}.html">{badge}{img(it, eager=eager)}<div class="t">{E(it["title"])}</div></a>'
             f'<div class="price">{price(it["price"])} р.</div><div class="av {"ok" if it["ok"] else "wait"}">{E(it["av"])}</div>'
             f'<div class="cb"><button class="add" {data(it)}>В корзину</button><button class="fav" aria-label="В избранное" {data(it)}>{ico("heart", 20)}</button></div></div>')
@@ -289,7 +299,7 @@ def card(it, eager=False):
 
 def mini(its):
     return '<div class="grid minis">' + "".join(
-        f'<a class="card" href="/p/{i["slug"]}.html">{img(i)}<div class="t">{E(i["title"])}</div><div class="price">{price(i["price"])} р.</div></a>' for i in its) + "</div>"
+        f'<a class="card" href="/p/{i["slug"]}.html">{LAB.get(i["label"], "")}{img(i)}<div class="t">{E(i["title"])}</div><div class="price">{price(i["price"])} р.</div></a>' for i in its) + "</div>"
 
 
 def crumbs(path, last=None, extra=None):
@@ -346,7 +356,7 @@ OUT.update({"/" + k: v for k, v in theme.items()})
 # --- категории
 faq = '<section class="faq"><h2>Вопросы и ответы</h2>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ) + "</section>"
 FILTER = ('<div class="tools"><select id="sort" aria-label="Сортировка"><option value="">По названию</option><option value="pa">Сначала дешевле</option>'
-          '<option value="pd">Сначала дороже</option></select><button id="fbtn" type="button" aria-expanded="false">Фильтры</button><span id="fcount"></span></div>'
+          '<option value="pd">Сначала дороже</option><option value="lb">Сначала хиты и новинки</option></select><button id="fbtn" type="button" aria-expanded="false">Фильтры</button><span id="fcount"></span></div>'
           '<div id="fbox" hidden></div>')
 for p, its in tree.items():
     c = CATS[p]
@@ -369,7 +379,7 @@ for p, its in tree.items():
     ti = {k: j for j, k in enumerate(kids[p])}
     OUT[c["url"] + "items.json"] = J({"m": models, "c": colors, "t": types, "i": [
         [i["slug"], i["title"], price(i["price"]), sorted(mi[m] for m in i["mset"]), [colors.index(x) for x in i["colors"]], ti.get(i["path"][:len(p) + 1], -1),
-         int(i["ok"]), i["sku"], i["ph"][0][0].rsplit("/", 1)[1] if i["ph"] else "", int(CATS[i["path"]]["kind"] in INSTALL)] for i in own]})
+         int(i["ok"]), i["sku"], i["ph"][0][0].rsplit("/", 1)[1] if i["ph"] else "", {"hit": 2, "new": 3}.get(i["label"], int(CATS[i["path"]]["kind"] in INSTALL))] for i in own]})
     lo = min(i["price"] for i in own)
     for k in range(1, n + 1):
         chunk = own[(k - 1) * PER_PAGE:k * PER_PAGE]
@@ -420,9 +430,9 @@ for it in items:
                     '</p><p class="mut">Нажмите на модель, чтобы увидеть все запчасти для неё.</p></section>')
     desc_html = f"<h2>Описание</h2><p>{what} {tip}</p>" if what else ""
     sp = "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>" for a, b in it["specs"])
-    gal = f'<a class="main" href="{it["ph"][0][0]}">{img(it, True, True)}</a>' if it["ph"] else img(it)
+    gal = f'<a class="main" href="{it["big"][0][0]}">{img(dict(it, ph=it["big"]), True, True)}</a>' if it["ph"] else img(it)
     if len(it["ph"]) > 1:
-        gal += '<div class="thumbs">' + "".join(f'<button type="button" data-u="{u}"><img src="{u}" width="{w}" height="{h}" loading="lazy" alt="Фото {j}"></button>' for j, (u, w, h) in enumerate(it["ph"], 1)) + "</div>"
+        gal += '<div class="thumbs">' + "".join(f'<button type="button" data-u="{it["big"][j - 1][0]}"><img src="{u}" width="{w}" height="{h}" loading="lazy" alt="Фото {j}"></button>' for j, (u, w, h) in enumerate(it["ph"], 1)) + "</div>"
     m = re.search(r"гаранти\S* (\d+ (?:месяц\w*|год\w*|лет))", name, re.I)
     war = f"На эту деталь — {m[1]}." if m else "Срок гарантии на деталь уточните перед покупкой."
     inst = ""
@@ -443,7 +453,7 @@ for it in items:
     prod = {"@context": "https://schema.org", "@type": "Product", "name": it["title"], "sku": it["sku"], "description": d1, "category": c["full"],
             "offers": {"@type": "Offer", "price": f"{it['price']:.2f}", "priceCurrency": "BYN", "availability": "https://schema.org/" + ("InStock" if it["ok"] else "BackOrder"),
                        "itemCondition": "https://schema.org/NewCondition", "url": f"{SITE}/p/{it['slug']}.html", "seller": {"@type": "Organization", "name": "Kandix"}}}
-    if it["ph"]: prod["image"] = [SITE + u for u, _, _ in it["ph"]]
+    if it["ph"]: prod["image"] = [SITE + u for u, _, _ in it["big"]]
     if brand: prod["brand"] = {"@type": "Brand", "name": brand}
     tail = f" — {pr} р. | Kandix"
     title = cut(name, 70 - len(tail)) + tail
@@ -470,6 +480,22 @@ PICKS = [((I, "moduli_apple_iphone"), [f"iPhone {x}" for x in ("11", "12.*", "13
          ((S, "moduli_samsung"), [rf"Samsung {x}\b.*" for x in ("A54", "A34", "A52", "A32", "A14", "A15", "A12", "A51")]),
          ((X, "akkumulyatory_xiaomi"), [rf"Xiaomi {x}.*" for x in ("Redmi Note 10", "Redmi Note 11", "Redmi Note 12", "Redmi 9", "Redmi Note 9", "Redmi 10", "Redmi Note 8")])]
 sel = "".join(f'<section class="pick"><h2>{E(CATS[c]["full"])}</h2><a href="{CATS[c]["url"]}">Все {CATS[c]["n"]} →</a>{mini(pick(c, r))}</section>' for c, r in PICKS if c in CATS)
+hits, news = [sorted((i for i in items if i["label"] == k), key=lambda i: i["title"]) for k in ("hit", "new")]
+
+
+def spread(l, n=6):                                  # разные разделы, с фото
+    out, used = [], set()
+    for i in l:
+        if i["ph"] and i["path"] not in used: used.add(i["path"]); out.append(i)
+    return (out + [i for i in l if i["ph"] and i not in out])[:n]
+
+
+for u, nm, l in (("/hity.html", "Хиты продаж", hits), ("/novinki.html", "Новинки", news)):
+    if l:
+        sel = f'<section class="pick"><h2>{nm}</h2><a href="{u}">Все {len(l)} →</a>{mini(spread(l))}</section>' + sel
+        cr, ld = crumbs((), (nm, u))
+        OUT[u] = layout(f"{nm}: запчасти в Гомеле | Kandix", f'{cr}<h1>{nm}</h1><div class="grid">{"".join(card(i) for i in l)}</div>',
+                        f"{nm} в магазине запчастей Kandix в Гомеле: {goods(len(l))}. Доставка по Беларуси, установка в сервисе.", u, ld)
 tiles = secs = ""
 for gid, nm, sub, art, cs in GROUPS:
     ps = [(x,) for x in cs.split() if (x,) in CATS]
@@ -534,13 +560,13 @@ page("/cart.html", "Корзина", "Корзина", f"""<div id="cart"></div>
 <label>Имя<input id="o_name" autocomplete="name" required></label><label>Телефон<input id="o_phone" type="tel" autocomplete="tel" required></label>
 <label>Как получить<select id="o_way"><option>Самовывоз: Гомель, ул. Рогачёвская, 13</option><option>Курьер по Гомелю, 5 р.</option><option>Европочта по Беларуси</option><option>Установка в сервисе</option></select></label>
 <label>Адрес или отделение Европочты<input id="o_city"></label><label>Комментарий<textarea id="o_note" placeholder="Модель устройства, пожелания"></textarea></label>
-<div class="buy"><button class="btn" type="submit" value="tg">Отправить в Telegram</button><button class="btn alt" type="submit" value="vb">В Viber</button><button class="btn alt" type="submit" value="ml">Письмом</button></div></form>
-<p id="ordmsg" role="status">Откроется чат с готовым текстом заказа, останется нажать «Отправить». Или позвоните: <a href="tel:{TEL}">{PHONE}</a>.</p></div>""", NOIDX)
+<input id="o_web" name="website" tabindex="-1" autocomplete="off" hidden>
+<div class="buy"><button class="btn" id="o_send" type="submit" value="crm" hidden>Отправить заказ</button><button class="btn alt" type="submit" value="tg">Отправить в Telegram</button><button class="btn alt" type="submit" value="vb">В Viber</button><button class="btn alt" type="submit" value="ml">Письмом</button></div></form>
+<p id="ordmsg" role="status">Для Telegram, Viber и почты: откроется чат с готовым текстом заказа, останется нажать «Отправить». Или позвоните: <a href="tel:{TEL}">{PHONE}</a>.</p></div>""", NOIDX)
 OUT["/404.html"] = layout("Страница не найдена | Kandix", f'<h1>Страница не найдена</h1><div class="hero"><p>Возможно, товар сняли с продажи. Найдите деталь через поиск выше или напишите нам: {contact}.</p>'
                           f'<div class="buy"><a class="btn" href="/">Перейти в каталог</a></div></div><nav class="kgrid">{tiles.replace(chr(34) + "#", chr(34) + "/#")}</nav>', "Страница не найдена", "/404.html", robots=NOIDX)
-OUT["/logo.svg"] = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1ea896"/><path d="M20 14v36M46 14L22 34M30 28l17 22" fill="none" stroke="#fff" '
-                    'stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-OUT["/favicon.svg"] = OUT["/logo.svg"]
+OUT["/logo.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#12695e" fill-rule="evenodd" d="{MARK}"/></svg>'
+OUT["/favicon.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124"><rect x="-12" y="-12" width="124" height="124" rx="26" fill="#16222c"/><path fill="#1ea896" fill-rule="evenodd" d="{MARK}"/></svg>'
 OUT["/search.json"] = J([[i["slug"], i["title"], price(i["price"]), i["sku"], i["ph"][0][0].rsplit("/", 1)[1] if i["ph"] else ""] for i in items])
 OUT["/robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /cart.html\nDisallow: /izbrannoe.html\nSitemap: {SITE}/sitemap.xml\n"
 

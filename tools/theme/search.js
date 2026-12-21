@@ -64,13 +64,13 @@ fb.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;st
 $('frst').onclick=function(){Object.keys(st).forEach(function(k){st[k]=''});so.value='';sync();draw()};sync()}
 function sync(){fb.querySelectorAll('[data-k]').forEach(function(e){if(e.type==='checkbox')e.checked=!!st[e.dataset.k];else e.value=st[e.dataset.k]});so.value=st.sort}
 function card(x){var a=' data-id="'+x[0]+'" data-t="'+esc(x[1].slice(0,120))+'" data-p="'+x[2]+'" data-a="'+esc(x[7])+'"';
-return'<div class="card"><a href="/p/'+x[0]+'.html">'+(x[9]?'<span class="bdg">Есть установка</span>':'')+'<img class="ph-img" loading="lazy" src="'+pic(x[0],x[8])+'" alt="'+esc(x[1].slice(0,90))+'"><div class="t">'+esc(x[1])+'</div></a><div class="price">'+x[2]+' р.</div><div class="av '+(x[6]?'ok">В наличии':'wait">Под заказ')+'</div><div class="cb"><button class="add"'+a+'>В корзину</button><button class="fav" aria-label="В избранное"'+a+'>'+HEART+'</button></div></div>'}
+return'<div class="card"><a href="/p/'+x[0]+'.html">'+(['','<span class="bdg">Есть установка</span>','<span class="bdg hit">Хит</span>','<span class="bdg new">Новинка</span>'][x[9]]||'')+'<img class="ph-img" loading="lazy" src="'+pic(x[0],x[8])+'" alt="'+esc(x[1].slice(0,90))+'"><div class="t">'+esc(x[1])+'</div></a><div class="price">'+x[2]+' р.</div><div class="av '+(x[6]?'ok">В наличии':'wait">Под заказ')+'</div><div class="cb"><button class="add"'+a+'>В корзину</button><button class="fav" aria-label="В избранное"'+a+'>'+HEART+'</button></div></div>'}
 function draw(){var on=Object.keys(st).some(function(k){return st[k]}),u=new URLSearchParams();Object.keys(st).forEach(function(k){if(st[k])u.set(k,st[k])});
 history.replaceState(null,'',location.pathname+(on?'?'+u:''));if(pg)pg.hidden=on;
 if(!on){g.innerHTML=first;mo.innerHTML='';cn.textContent='';marks();return}
 var lc=st.model.toLowerCase(),m=D.m.findIndex(function(v){return v.toLowerCase()===lc}),c=D.c.indexOf(st.color),t=D.t.indexOf(st.type),lo=num(st.min),hi=num(st.max)||1e9;
 var l=D.i.filter(function(x){var p=num(x[2]);return(!st.model||x[3].indexOf(m)>=0)&&(!st.color||x[4].indexOf(c)>=0)&&(!st.type||x[5]===t)&&p>=lo&&p<=hi&&(!st.stock||x[6])});
-if(st.sort)l.sort(function(a,b){return(num(a[2])-num(b[2]))*(st.sort==='pa'?1:-1)});
+if(st.sort==='lb')l=l.filter(function(x){return x[9]===2}).concat(l.filter(function(x){return x[9]===3}),l.filter(function(x){return x[9]<2}));else if(st.sort)l.sort(function(a,b){return(num(a[2])-num(b[2]))*(st.sort==='pa'?1:-1)});
 cn.textContent='Найдено: '+l.length+(st.model?' для '+st.model:'');
 g.innerHTML=l.slice(0,shown).map(card).join('')||'<div class="empty"><b>По этим условиям ничего нет.</b><p>Сбросьте часть фильтров или <a href="'+TG+'">напишите нам</a>, подберём деталь.</p></div>';
 mo.innerHTML=l.length>shown?'<button type="button">Показать ещё '+Math.min(48,l.length-shown)+'</button>':'';if(mo.firstChild)mo.firstChild.onclick=function(){shown+=48;draw()};marks()}
@@ -97,7 +97,14 @@ if(!c.length){el.innerHTML='<p>Корзина пуста.</p><div class="buy"><a
 el.innerHTML=c.map(function(x,i){var p=num(x.p);s+=p*x.q;return'<div class="cart-row"><a class="t" href="/p/'+esc(x.id)+'.html">'+esc(x.t)+'</a><span>'+esc(x.p)+' р.</span><input type="number" min="1" aria-label="Количество" value="'+x.q+'" data-i="'+i+'"><b>'+money(p*x.q)+'</b><button aria-label="Удалить" data-del="'+i+'">✕</button></div>'}).join('')+'<div class="cart-row"><span class="t"><b>Итого</b> без доставки</span><b>'+money(s)+'</b></div>'}
 el.addEventListener('change',function(e){var i=e.target.dataset.i;if(i==null)return;var c=cart.get();c[i].q=Math.max(1,parseInt(e.target.value,10)||1);cart.set(c);draw()});
 el.addEventListener('click',function(e){var i=e.target.dataset.del;if(i==null)return;var c=cart.get();c.splice(i,1);cart.set(c);draw()});
-$('ord').addEventListener('submit',function(e){e.preventDefault();var s=0,v=function(i){return $(i).value.trim()},how=(e.submitter&&e.submitter.value)||'tg';
+/* приём заказов в CRM: кнопка появляется сама, когда сервер отвечает; иначе остаются мессенджеры */
+var API='https://crm.kepler.by/api/public/shop-order',btn=$('o_send');
+fetch(API).then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.ok)btn.hidden=false}).catch(function(){});
+function send(msg){btn.disabled=true;btn.textContent='Отправляем…';var v=function(i){return $(i).value.trim()};
+fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('o_name'),phone:v('o_phone'),way:v('o_way'),address:v('o_city'),note:v('o_note'),website:$('o_web').value,items:cart.get().map(function(x){return{id:x.id,t:x.t,a:x.a,p:x.p,q:x.q}})})})
+.then(function(r){return r.json()}).then(function(j){if(!j.ok)throw j;cart.set([]);draw();el.innerHTML='<h2>Заказ принят</h2><p>Номер заявки: <b>'+esc(j.n)+'</b>. Перезвоним, чтобы подтвердить наличие и получение.</p><div class="buy"><a class="btn" href="/">Вернуться в каталог</a></div>'})
+.catch(function(j){msg.innerHTML=j&&j.reason==='phone'?'Проверьте номер телефона: нужен полный, например +375 29 123-45-67.':'Заказ не отправился. Отправьте его в Telegram или Viber кнопкой выше либо позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.'}).then(function(){btn.disabled=false;btn.textContent='Отправить заказ'})}
+$('ord').addEventListener('submit',function(e){e.preventDefault();var s=0,v=function(i){return $(i).value.trim()},how=(e.submitter&&e.submitter.value)||'tg';if(how==='crm'&&!btn.hidden)return send($('ordmsg'));if(how==='crm')how='tg';
 var L=cart.get().map(function(x,n){s+=num(x.p)*x.q;return(n+1)+'. '+x.t+(x.a?' (арт. '+x.a+')':'')+' — '+x.q+' шт × '+x.p+' р.'});
 var b='Заказ с shop.kandix.by\n\n'+L.join('\n')+'\n\nИтого: '+money(s)+' без доставки\n\nИмя: '+v('o_name')+'\nТелефон: '+v('o_phone')+'\nПолучение: '+v('o_way')+(v('o_city')?'\nАдрес: '+v('o_city'):'')+(v('o_note')?'\nКомментарий: '+v('o_note'):'');
 var t=encodeURIComponent(b),long=t.length>6000,msg=$('ordmsg');

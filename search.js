@@ -37,7 +37,7 @@ window.addEventListener('storage',function(){badges();marks()});
 (function(){var b=$('catbtn');if(!b)return;var m;b.setAttribute('role','button');b.setAttribute('aria-expanded','false');
 function show(v){if(!m){m=document.createElement('nav');m.id='cmenu';m.setAttribute('aria-label','Каталог');
 var li=function(x){return'<a href="'+x[1]+'">'+esc(x[0])+'</a>'};
-m.innerHTML='<div>'+MENU.map(function(g){return'<section><strong>'+esc(g[0])+'</strong>'+g[1].map(li).join('')+'</section>'}).join('')+'<section><strong>Покупателям</strong>'+INFO.map(function(x){return li([x[1],x[0]])}).join('')+'</section></div>';
+m.innerHTML='<p class="mc"><a href="tel:+375293213333">+375 (29) 321-33-33</a><span>г. Гомель, ул. Рогачёвская, 13<br>Пн–Пт 10:00–18:30, Сб–Вс 10:00–16:00</span></p><div>'+MENU.map(function(g){return'<section><strong>'+esc(g[0])+'</strong>'+g[1].map(li).join('')+'</section>'}).join('')+'<section><strong>Покупателям</strong>'+INFO.map(function(x){return li([x[1],x[0]])}).join('')+'</section></div>';
 document.querySelector('.top').after(m)}m.hidden=!v;b.setAttribute('aria-expanded',v)}
 b.addEventListener('click',function(e){e.preventDefault();show(!m||m.hidden)});b.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();b.click()}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m&&!m.hidden){show(false);b.focus()}});
@@ -136,3 +136,9 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 draw()})();
 (function(){var f=$('ask');if(f)f.addEventListener('submit',function(e){e.preventDefault();location.href=TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+$('a_d').value+'. Устройство: '+$('a_m').value)})})();
 badges();drawFav();marks()})();
+/* чат — тот же, что на kandix: окно с kepler.by; кнопка звонка появляется вместе с чатом */
+(function(){var b=document.getElementById('chatbtn');if(!b)return;var f,O='https://kepler.by';
+function show(on){f.hidden=!on;b.hidden=on}
+b.addEventListener('click',function(){if(!f){f=document.createElement('iframe');f.id='chatframe';f.title='Чат с Kandix';f.src=O+'/chat-frame/';document.body.appendChild(f)}
+else f.contentWindow.postMessage('kplc-open',O);show(true)});
+addEventListener('message',function(e){if(f&&e.origin===O&&e.data==='kplc-close')show(false)})})();

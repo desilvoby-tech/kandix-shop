@@ -288,14 +288,13 @@ def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="websi
 <a class="catbtn" id="catbtn" href="/#catalog">{ico("grid", 20)}Каталог</a>
 <nav class="mnav" aria-label="Меню">{"".join(f'<a href="{u}">{n}</a>' for u, n in MENU)}</nav>
 <a class="repair" href="https://kandix.by/">Ремонт техники</a>
-<a class="ic" href="/izbrannoe.html" aria-label="Избранное">{ico("heart")}<b id="favn" hidden></b></a><a class="ic" href="/cart.html" aria-label="Корзина">{ico("cart")}<b id="cartn" hidden></b></a><a id="cartsum" href="/cart.html" tabindex="-1" hidden></a></div>
-<div class="in sub"><span>{ADDR}, {HOURS}</span><a href="tel:{TEL}">{PHONE}</a></div></header>
+<a class="ic" href="/izbrannoe.html" aria-label="Избранное">{ico("heart")}<b id="favn" hidden></b></a><a class="ic" href="/cart.html" aria-label="Корзина">{ico("cart")}<b id="cartn" hidden></b></a><a id="cartsum" href="/cart.html" tabindex="-1" hidden></a></div></header>
 <div class="srch"><input id="q" type="search" aria-label="Поиск по каталогу" placeholder="Модель, деталь или артикул" autocomplete="off"><div id="res"></div></div>
 <main>{body}</main>
 <footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("/hity.html", "Хиты продаж"), ("/novinki.html", "Новинки"), ("https://kandix.by/", "Ремонт техники")])}</div>
 <b>Kandix</b> — {ADDR}. Тел. <a href="tel:{TEL}">{PHONE}</a>, <a href="mailto:{MAIL}">{MAIL}</a>. {HOURS}.<br>
 Цены указаны в белорусских рублях. Наличие и сроки поставки уточняйте по телефону. Информация на сайте не является публичной офертой.</div></footer>
-<div class="mbar"><a href="tel:{TEL}">{ico("phone", 20)}Позвонить</a><a href="{TG}">{ico("send", 20)}Telegram</a><a href="{VIBER}">{ico("chat", 20)}Viber</a></div>
+<button id="chatbtn" type="button" aria-label="Открыть чат">{ico("chat", 28)}</button>
 <script src="/search.js?v={VER}" defer></script></body></html>"""
 
 

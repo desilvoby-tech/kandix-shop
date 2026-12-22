@@ -45,8 +45,7 @@ main{max-width:1200px;margin:8px auto;padding:0 16px}h1{font-size:28px;line-heig
 .kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kc{display:flex;flex-direction:column;background:#fff;color:var(--t);border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow-wrap:break-word}.kc:hover{border-color:var(--a);box-shadow:var(--sh);text-decoration:none}
 .art{height:142px;display:grid;place-items:center;margin-bottom:12px}.art img,.art i{width:142px;height:142px;object-fit:contain}.art i{background:url(/categories/kandix-grid.png) no-repeat;background-size:200% 200%}.kc strong{font-size:17px;line-height:1.25}.kc span{color:var(--m);font-size:14px;margin:6px 0 14px}.kc em{margin-top:auto;color:var(--b);background:var(--soft);border-radius:6px;padding:6px 10px;font:600 14px system-ui}.kc em b{float:right}
 .kg,.pick{padding-top:26px}.kg h2,.pick h2{display:inline-block;margin:0}.kg>a,.pick>a{float:right;font-size:15px;padding-top:4px}.kg .grid,.pick .grid{margin-top:12px}.kg .sec:before{content:"";display:block;width:124px;height:124px;background:var(--photo) var(--at)/400% 400% no-repeat;margin:0 auto 12px}
-footer{background:var(--d);color:#cdd6e0;margin-top:34px}footer .in{max-width:1200px;margin:auto;padding:22px 16px;font-size:14px}footer a{color:#fff}.fl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;font-size:15px}.fl a{padding:4px 0}.mbar{display:none}
-.cart-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f4}.cart-row .t{flex:1;overflow-wrap:anywhere}.cart-row input{width:64px;min-height:44px;padding:4px 8px;border:1px solid #b9c5cf;border-radius:8px}.cart-row button{width:44px;height:44px;border:0;background:none;color:var(--m)}.cart-row b{white-space:nowrap}
+footer{background:var(--d);color:#cdd6e0;margin-top:34px}footer .in{max-width:1200px;margin:auto;padding:22px 16px;font-size:14px}footer a{color:#fff}.fl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;font-size:15px}.fl a{padding:4px 0}.cart-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f4}.cart-row .t{flex:1;overflow-wrap:anywhere}.cart-row input{width:64px;min-height:44px;padding:4px 8px;border:1px solid #b9c5cf;border-radius:8px}.cart-row button{width:44px;height:44px;border:0;background:none;color:var(--m)}.cart-row b{white-space:nowrap}
 form.order{max-width:560px}form.order label{display:block;margin:12px 0;font-size:15px;color:var(--m)}form.order input,form.order textarea,form.order select{display:block;width:100%;min-height:46px;padding:10px;margin-top:4px;border:1px solid #b9c5cf;border-radius:8px;background:#fff;color:var(--t)}
 .hero p a:not(.btn),.note p a,.facts a,.fit a,.cat-intro a,#ordmsg a,.faq p a,footer .in>a{text-decoration:underline;text-underline-offset:2px}
 .qty{display:inline-flex;flex:1;min-height:44px;border:2px solid var(--b);border-radius:8px;overflow:hidden;background:#fff}.qty button{flex:none;width:40px;min-height:40px;border:0;background:var(--soft);color:var(--b);font-size:20px;font-weight:700}.qty input{flex:1;width:44px;min-width:36px;border:0;text-align:center;font-weight:700;background:none}.prod .qty{flex:0 0 148px;min-height:48px}
@@ -61,7 +60,7 @@ form.order fieldset{border:0;margin:0;padding:0;display:grid;grid-template-colum
 .prod{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}.prod h1{font-size:20px}.gal .ph-img{max-height:300px}.info{padding:2px 14px 14px}.banner{padding:22px 18px}.banner h1{font-size:25px}.art,.art img,.art i{height:105px}.art img,.art i{width:105px}.kg .sec:before{width:100px;height:100px}
 #cmenu>div{grid-template-columns:minmax(0,1fr)}#fbox label,#fbox select{width:100%}#fbox label.n{width:calc(50% - 6px)}#fbox input[type=number]{width:100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-12px;padding-bottom:4px}.chips a,.chips b{white-space:nowrap;flex:none}.hero .chips{flex-wrap:wrap}.prod .btn{padding:10px 14px}.prod .btn.fav{padding:0}.cart-row{flex-wrap:wrap}.cart-row .t{flex-basis:100%}
 .k-benefits a{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.k-benefits .pic{width:60px;height:60px}
-.mbar{position:fixed;z-index:45;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line)}.mbar a{display:flex;gap:6px;align-items:center;justify-content:center;min-height:56px;font-size:14px;font-weight:600}}
+}
 @media(max-width:400px){.cb .add{font-size:14px;padding:0 4px}.sub span{font-size:12px}}
 a[href="/c/klaviatury_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:0% 0%}
 a[href="/c/matritsy_noutbukov/"]{--photo:url("/categories/parts-0.png");--at:33.333333333333336% 0%}
@@ -95,3 +94,10 @@ a[href="/c/bloki_pitaniya_noutbukov/"]{--photo:url("/categories/parts-1.png");--
 a[href="/c/universalnye_akkumulyatory/"]{--photo:url("/categories/parts-1.png");--at:33.333333333333336% 100%}
 a[href="/c/shnury_blokov_pitaniya_noutbukov/"]{--photo:url("/categories/parts-1.png");--at:66.66666666666667% 100%}
 a[href="/c/bloki_pitaniya_zaryadki_telefonov_planshetov/"]{--photo:url("/categories/parts-1.png");--at:100% 100%}
+#chatbtn{position:fixed;right:20px;bottom:90px;z-index:45;width:56px;height:56px;border:0;border-radius:50%;background:#3a9a35;color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#chatframe{position:fixed;right:0;top:0;width:520px;max-width:100%;height:100%;border:0;z-index:100000;background:transparent;color-scheme:normal}
+#chatbtn[hidden],#chatframe[hidden]{display:none}
+.mc{max-width:1200px;margin:0 auto;padding:14px 16px 4px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.mc a{font-weight:700;font-size:18px}
+@media(max-width:560px){#chatframe{width:100%}}
+@media(max-width:480px){#chatbtn{right:14px;bottom:80px;width:52px;height:52px}}
+#cmenu .mc a{padding:0}

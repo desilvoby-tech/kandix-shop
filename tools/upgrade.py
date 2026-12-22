@@ -526,7 +526,7 @@ tiles = secs = ""
 for gid, nm, sub, art, cs in GROUPS[1:] + GROUPS[:1]:
     ps = [(x,) for x in cs.split() if (x,) in CATS]
     if not ps: continue
-    if art == "__BT__": art = next(i["ph"][0][0] for i in tree[("stiralnye_mashiny",)] if i["ph"] and "подшипник" in i["title"].lower())
+    if art == "__BT__": art = next((i["ph"][0][0] for i in tree[("stiralnye_mashiny",)] if i["ph"]), "/kandix-no-photo.png")
     a = art if art.startswith("<") else f'<img src="{art}" width="142" height="142" alt="">'
     tiles += f'<a class="kc" href="#{gid}"><div class="art">{a}</div><strong>{nm}</strong><span>{sub}</span><em>{goods(sum(CATS[x]["n"] for x in ps))} <b aria-hidden="true">→</b></em></a>'
     secs += (f'<section class="kg" id="{gid}"><h2>{nm}</h2><a href="#catalog">К разделам ↑</a><div class="grid">' +
@@ -541,11 +541,11 @@ ben = "".join(f'<a href="{u}">{pic(i)}<span><b>{a}</b>{b}</span></a>' for u, i, 
 biz = {"@context": "https://schema.org", "@type": "Store", "@id": SITE + "/#store", "name": "Kandix", "url": SITE + "/", "telephone": TEL, "email": MAIL, "image": SITE + "/og-kandix.png",
        "logo": SITE + "/logo.svg", "priceRange": "BYN", "currenciesAccepted": "BYN", "openingHours": ["Mo-Fr 10:00-18:30", "Sa-Su 10:00-16:00"], "sameAs": ["https://kandix.by/"],
        "address": {"@type": "PostalAddress", "streetAddress": "ул. Рогачёвская, 13", "addressLocality": "Гомель", "addressCountry": "BY"}}
-home = (f'<div class="banner"><div><h1>Запчасти для ремонта телефонов и ноутбуков в Гомеле</h1><p>{goods(len(items))}. Купите деталь, а мы установим её в сервисе Kandix. При заказе ремонта диагностика бесплатна, на работу даём гарантию.</p>'
+home = (f'<div class="banner"><div><h1>Запчасти для телефонов, ноутбуков и бытовой техники в Гомеле</h1><p>{goods(len(items))}. Купите деталь, а мы установим её в сервисе Kandix. При заказе ремонта диагностика бесплатна, на работу даём гарантию.</p>'
         f'<div class="buy"><a class="btn" href="/ustanovka.html">Установка в сервисе</a><a class="btn alt" href="{TG}">Подобрать деталь в Telegram</a></div></div></div>'
         f'<section class="k-benefits">{ben}</section><nav id="catalog" class="kgrid" aria-label="Категории товаров и сервис">{tiles}</nav>{sel}{secs}')
-OUT["/index.html"] = layout("Запчасти для телефонов и ноутбуков в Гомеле | Kandix", home,
-                            f"Магазин запчастей Kandix в Гомеле: {goods(len(items))}. Дисплеи, аккумуляторы, разъёмы, клавиатуры. Установка в сервисе, доставка по Беларуси.", "/",
+OUT["/index.html"] = layout("Запчасти для телефонов, ноутбуков и техники в Гомеле | Kandix", home,
+                            f"Магазин запчастей Kandix в Гомеле: {goods(len(items))}. Дисплеи, аккумуляторы, клавиатуры, детали бытовой техники. Установка в сервисе, доставка по Беларуси.", "/",
                             LD(biz) + LD({"@context": "https://schema.org", "@type": "WebSite", "name": "Kandix", "url": SITE + "/"}))
 
 

@@ -63,7 +63,7 @@ for i in sorted(items, key=lambda i: int(i["id"])):
     pr = (Decimal(str(i["p"])) * MARKUP * 10).to_integral_value(ROUND_CEILING) / 10
     sp = {k.strip(" :"): v for k, v in spec.get(i["id"], {}).items() if k.strip(" :").lower() not in ("артикул", "наличие", "хит", "новинка", "в наличии")}
     br = [x.strip() for x in re.split(r"[,/;]", sp.get("Для производителей", "")) if x.strip() and len(x.strip()) < 25]
-    res.append(dict(rid=i["id"], slug=slug, title=re.sub(r"\s+", " ", i["t"]).strip(), sku=i["a"], price=float(pr), top=root, gen=gen, sub=sub, brands=br, specs=[[k, v] for k, v in sp.items() if k != "Для производителей"]))
+    res.append(dict(rid=i["id"], slug=slug, title=(lambda t: t[:1].upper() + t[1:])(re.sub(r"\s+", " ", i["t"]).strip()), sku=i["a"], price=float(pr), top=root, gen=gen, sub=sub, brands=br, specs=[[k, v] for k, v in sp.items() if k != "Для производителей"]))
 cnt = collections.Counter((r["top"], r["sub"]) for r in res)
 for r in res:                                                                # подразделы из 1–2 товаров сливаем
     if r["sub"] and cnt[(r["top"], r["sub"])] < 3: r["sub"] = "Прочие детали"

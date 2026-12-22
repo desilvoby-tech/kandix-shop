@@ -21,6 +21,7 @@ SKIP = {"bn5x_akkumulyatornaya_batareya_deji_dlya_xiaomi_redmi_14c_poco_c75_5060
 
 
 BRANDS = {"kandix": "shop.kandix.by", "abisto": "abisto.by"}
+STRENGTH = {"kandix": .32}                        # доля от обычной непрозрачности: в магазине знак еле заметный
 
 
 def mark(size, brand, text):
@@ -49,6 +50,8 @@ def mark(size, brand, text):
     if color:                                      # цветной логотип оставляем в своих цветах
         logo.putalpha(logo.getchannel("A").point(lambda v: v * 165 // 255))
         layer.alpha_composite(logo, (p, p))
+    k_a = STRENGTH.get(brand, 1)
+    if k_a != 1: layer.putalpha(layer.getchannel("A").point(lambda v: round(v * k_a)))
     layer = layer.rotate(18, expand=True, resample=Image.BICUBIC)
     return layer.resize((layer.width // k, layer.height // k), Image.LANCZOS)
 
@@ -82,7 +85,7 @@ if __name__ == "__main__":
             b = open(s, "rb").read()
             if hashlib.md5(b).hexdigest() in STUBS: continue
             key = f"{d}/{n}.webp"
-            new[key] = hashlib.md5(b + (o.brand + o.text + STYLE).encode()).hexdigest()[:10]
+            new[key] = hashlib.md5(b + (o.brand + o.text + STYLE + str(STRENGTH.get(o.brand, ""))).encode()).hexdigest()[:10]
             if old.get(key) != new[key] or not os.path.exists(f"{o.out}/{key}"): jobs.append((s, f"{o.out}/{key}", o.brand, o.text))
     for key in set(old) - set(new):
         if os.path.exists(f"{o.out}/{key}"): os.remove(f"{o.out}/{key}")

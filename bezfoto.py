@@ -167,8 +167,8 @@ def finish(rows, done, stop):
         return
     os.makedirs(HERE + "/otchet", exist_ok=True)
     subprocess.run(f"rm -rf {HERE}/otchet/* && cp -r {OUT}/report.csv {OUT}/itog.txt {OUT}/sheets {HERE}/otchet/", shell=True)
-    g = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True)
-    g("add", "otchet"); g("commit", "-q", "-m", "Отчёт по фото z-market", "--", "otchet")
+    g = lambda *a: subprocess.run(["git", "-C", HERE, "-c", "user.name=kandix-foto", "-c", "user.email=noreply@kandix.by", *a], capture_output=True, text=True)
+    g("add", "-f", "otchet"); q = g("commit", "-m", "Отчёт по фото z-market"); print("COMMIT", q.returncode, (q.stdout + q.stderr)[-200:], flush=True)
     p = g("push", "-f", "origin", "HEAD:refs/heads/foto-otchet"); print("PUSH", "OK" if p.returncode == 0 else p.stderr[-200:], flush=True)
 
 

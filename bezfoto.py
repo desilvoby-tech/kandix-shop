@@ -169,7 +169,7 @@ def finish(rows, done, stop):
     subprocess.run(f"rm -rf {HERE}/otchet/* && cp -r {OUT}/report.csv {OUT}/itog.txt {OUT}/sheets {HERE}/otchet/", shell=True)
     g = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True)
     g("add", "otchet"); g("commit", "-q", "-m", "Отчёт по фото z-market", "--", "otchet")
-    p = g("push", "-f", "origin", "HEAD:foto-otchet"); print("PUSH", "OK" if p.returncode == 0 else p.stderr[-200:], flush=True)
+    p = g("push", "-f", "origin", "HEAD:refs/heads/foto-otchet"); print("PUSH", "OK" if p.returncode == 0 else p.stderr[-200:], flush=True)
 
 
 main()

@@ -132,7 +132,7 @@ def main():
 
 def finish(rows, done, stop):
     n = collections.Counter(h for r in done.values() for h in {f[1] for f in r["files"]})
-    banner = {h for h, k in n.items() if k >= 8}          # одна картинка у 8 и более товаров - баннер, а не фото
+    banner = {h for h, k in n.items() if h == "122d0631111ba18b2b57ab4770e24a0d"}          # график работы вместо фото
     c = collections.Counter(); good = []
     with open(OUT + "/report.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";"); w.writerow(["Артикул", "Товар", "Категория", "Итог", "Фото", "Размер", "Страница z-market", "Та же картинка у товаров", "Папка"])

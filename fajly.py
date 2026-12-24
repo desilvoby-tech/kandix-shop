@@ -31,4 +31,4 @@ while True:
     p = subprocess.run(G + ["push", "-f", "origin", "HEAD:refs/heads/foto-fajly"], capture_output=True, text=True)
     print(time.strftime("%H:%M"), len(st), "из", total, "новых", new, "OK" if p.returncode == 0 else p.stderr[-150:], flush=True)
     if len(st) >= total: break
-    time.sleep(600)
+    time.sleep(150)

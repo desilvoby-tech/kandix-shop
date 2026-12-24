@@ -67,6 +67,9 @@ def main():
     rows = list(csv.DictReader(open(HERE + "/bez-foto.csv", encoding="utf-8-sig"), delimiter=";"))
     if TEST:
         rows = rows[::max(1, len(rows) // 15)][:15]
+    part = next((int(a[1:]) for a in sys.argv[1:] if re.fullmatch(r"p\d", a)), None)      # p0, p1, p2 - три потока
+    if part is not None:
+        rows = rows[part::3]
     idx = {}
     for line in open(H + "/zmout/items_all.jsonl", encoding="utf-8"):
         try:
@@ -127,6 +130,8 @@ def main():
             done[slug] = res; st.write(json.dumps(res, ensure_ascii=False) + "\n"); st.flush()
             if i % 25 == 0:
                 print(f"{i}/{len(rows)} с фото {sum(bool(x['files']) for x in done.values())}", flush=True)
+    if part is not None:
+        print("ПОТОК", part, "готов", stop, flush=True); return
     finish(rows, done, stop)
 
 

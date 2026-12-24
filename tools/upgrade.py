@@ -279,11 +279,11 @@ VER = ""
 OUT = {}
 
 
-def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="website", robots=""):
+def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="website", robots="", kw=""):
     t, d = E(title), E(desc)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>
-<meta name="description" content="{d}">{robots}<link rel="canonical" href="{SITE}{canon}">
+<meta name="description" content="{d}">{f'<meta name="keywords" content="{E(kw)}">' if kw else ""}{robots}<link rel="canonical" href="{SITE}{canon}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#16222c">
 <meta property="og:site_name" content="Kandix"><meta property="og:locale" content="ru_BY"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{SITE}{canon}"><meta property="og:type" content="{typ}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/s.css?v={VER}">{head}</head><body>
@@ -355,6 +355,23 @@ def tg(text):
 
 
 natural = lambda s: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", s)]
+
+def human(t, kind):
+    """Название так, как деталь ищут: «Дисплей», а не «Модуль», «Аккумулятор BN5D», а не «BN5D АКБ»."""
+    if kind == "display": t = re.sub(r"^Модуль\b( для)?", "Дисплей для", t)
+    if kind == "battery":
+        w = r"(?:аккумуляторная батарея|аккумулятор|аккум\.?|акб)"
+        t = re.sub(rf"^((?:[A-Z0-9][\w./-]*\s)+?){w}(?=\s)", lambda m: "Аккумулятор " + m[1].strip(), t, flags=re.I) if re.match(r"[A-Z0-9]", t) else re.sub(rf"^{w}(?=\s)", "Аккумулятор", t, flags=re.I)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def kwords(*parts):
+    out = []
+    for x in parts:
+        x = re.sub(r"[\s,;\"«»]+", " ", x).strip().lower()
+        if x and x not in out: out.append(x)
+    return ", ".join(out)[:250].rsplit(", ", 1)[0] if len(", ".join(out)) > 250 else ", ".join(out)
+
 
 # ================================================================ сборка
 items = load()
@@ -476,13 +493,51 @@ for p, its in tree.items():
         pg = "" if k == 1 else f", страница {k}"
         OUT[url + ("index.html" if k == 1 else "")] = layout(
             f"{cut(c['full'], 54)} — купить в Гомеле и Беларуси{pg} | Kandix", body,
-            f"{c['full']}{pg}: {goods(len(own))}, цены от {price(lo)} р. Магазин в Гомеле, доставка по всей Беларуси, оплата при получении. Тел. {PHONE}.", url, ld, og)
+            f"{c['full']}{pg}: {goods(len(own))}, цены от {price(lo)} р. Магазин в Гомеле, доставка по всей Беларуси, оплата при получении. Тел. {PHONE}.", url, ld, og, kw=kwords(c["full"], *pm[:5], "купить", "цена", "гомель", "беларусь", "доставка"))
 
 # --- товары
 by_model = collections.defaultdict(list)
 for it in items:
     for m in it["mset"]: by_model[(it["path"][0], m)].append(it)
 seen_titles = collections.Counter()
+NOUN = {"display": "дисплей", "battery": "аккумулятор", "cover": "крышка", "reglass": "стекло для переклейки", "film": "защитное стекло", "flex": "шлейф", "camglass": "стекло камеры", "camera": "камера", "sound": "динамик", "sim": "держатель sim", "tape": "скотч"}
+nouns = lambda kind, c: NOUN.get(kind, "запчасти для")
+WITH = {"display": ("tape", "film"), "battery": ("tape", "cover"), "cover": ("tape", "camglass"), "reglass": ("tape", "film"), "flex": ("tape", "sound"), "sound": ("tape",), "camera": ("camglass", "tape"), "camglass": ("tape",)}
+WHYW = {"tape": "скотч для сборки", "film": "защита нового экрана", "cover": "крышка, если старая треснула при снятии", "camglass": "стекло камеры", "sound": "динамик или микрофон"}
+
+
+def describe(it, c, kind, head, what, own_text, tip, same):
+    """Описание из данных самого товара: модели, параметры, место по цене среди похожих, что взять вместе."""
+    b, ms, pr = it["path"][0], sorted(it["mset"], key=natural), it["price"]
+    spec = [(k, v) for k, v in it["specs"] if not k.startswith(("Модель", "Страна", "Примеч", "Тест", "Категория", "Доступно", "Особен")) and len(v) < 60]
+    o = f"<h2>Описание</h2><p>{E(head)}. {what}</p>"
+    if own_text: o += f"<h3>Особенности</h3><p>{own_text}</p>"
+    if spec and not own_text: o += "<h3>Параметры</h3><p>" + E("; ".join(f"{k[:1].lower() + k[1:] if not k[:2].isupper() else k}: {v}" for k, v in spec[:5])) + ".</p>"
+    if ms and b in BRAND:
+        codes = list(dict.fromkeys(y.strip() for _, full in it["models"] for cd in re.findall(r"\(([^()]*\d[^()]*)\)", full) for y in re.split(r"[,/]", cd) if re.fullmatch(r"[A-Z0-9][A-Za-z0-9-]{4,}", y.strip())))
+        o += (f"<h3>Для каких телефонов</h3><p>" + (f"Деталь для {E(ms[0])}. " if len(ms) == 1 else f"Одна деталь подходит для {len(ms)} моделей: {E(', '.join(ms[:8]))}{' и других' if len(ms) > 8 else ''}. ") +
+              (f"Код на корпусе или в настройках: {E(', '.join(codes[:6]))}. " if codes else "") + "Сверьте код своего телефона перед заказом.</p>")
+    peers = [x for x in same if (x["mset"] & it["mset"] if it["mset"] and kind != "bt" else True)][:12]
+    if peers:
+        ps = [x["price"] for x in peers]
+        place = ("Это самый доступный вариант" if pr < min(ps) else "Это самый дорогой вариант" if pr > max(ps) else "" if max(ps) - min(ps) < .01 else "Это верхняя граница цен" if pr == max(ps) else "Это нижняя граница цен" if pr == min(ps) else "По цене это середина выбора") if len(ps) > 1 and kind not in ("flex", "sound", "camera", "tape", "sim", "camglass") else ""
+        li = ""
+        for x in sorted(peers, key=lambda x: (abs(x["price"] - pr), x["slug"]))[:3]:
+            d = x["price"] - pr
+            li += f'<li><a href="/p/{x["slug"]}.html">{E(cut(human(x["title"], kind), 80))}</a> — ' + ("цена та же" if abs(d) < .005 else f"{'дороже' if d > 0 else 'дешевле'} на {price(abs(d))} р.") + "</li>"
+        o += (f"<h3>{'Похожие детали' if not it['mset'] or kind == 'bt' else 'Другие детали этого типа для модели' if kind in ('flex', 'sound', 'camera', 'tape', 'sim', 'camglass') else 'Другие варианты для этой модели'} и цены</h3>" + (f"<p>{place}: похожие товары стоят {span(peers)} Этот — {price(pr)} р.</p>" if place else "") + f"<ul>{li}</ul>")
+    if tip: o += f"<h3>Что проверить</h3><p>{tip}</p>"
+    ext = []
+    for k in WITH.get(kind, ()):
+        need = {"battery": "аккум|акб", "cover": "крышк", "display": "диспле|сборк", "reglass": "диспле|сборк"}.get(kind, "крышк|сборк") if k == "tape" else ""
+        l = [x for m in ms for x in by_model[(b, m)] if CATS[x["path"]]["kind"] == k and x["ok"] and re.search(need, x["title"], re.I)]
+        if l: ext.append((k, min(l, key=lambda x: (x["price"], x["slug"]))))
+    if ext and b in BRAND:
+        o += "<h3>Что взять вместе</h3><ul>" + "".join(f'<li><a href="/p/{x["slug"]}.html">{E(cut(x["title"], 80))}</a>, {price(x["price"])} р. — {WHYW[k]}</li>' for k, x in ext) + "</ul>"
+    return o + (f"<h3>Как купить</h3><p>Заберите в Гомеле на ул. Рогачёвской, 13 или закажите доставку: по городу 5 р., по Беларуси Европочтой. Оплата при получении." +
+                (' <a href="/ustanovka.html">Установим в сервисе</a>.' if kind in INSTALL else "") + "</p>")
+
+
 for it in items:
     p = it["path"]; c = CATS[p]; kind = c["kind"]; pr = price(it["price"])
     same, other, used = [], [], set()
@@ -509,8 +564,9 @@ for it in items:
         fit_html = ('<section class="fit"><h2>Подходит для</h2><p>' + ", ".join(f'<a href="{mlink(p[0], a)}" title="Все запчасти для этой модели">{E(b)}</a>' for a, b in it["models"]) +
                     '</p><p class="mut">' + ("Нажмите на бренд, чтобы увидеть все детали для него." if kind == "bt" else "Нажмите на модель, чтобы увидеть все запчасти для неё.") + '</p></section>')
     own_text = " ".join(seo.attrs(kind, name))
-    desc_html = (f"<h2>Описание</h2>" + (f"<p>{what}</p>" if what else "") + (f"<p>{own_text}</p>" if own_text else "") + (f"<p>{tip}</p>" if tip else "") +
-                 f"<p>Купить можно в Гомеле на ул. Рогачёвской, 13 или с доставкой Европочтой по Беларуси. Оплата при получении.</p>")
+    head = human(name, kind)
+    h1 = human(it["title"], kind)
+    desc_html = describe(it, c, kind, head, what, own_text, tip, same)
     sp = "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>" for a, b in it["specs"])
     gal = f'<a class="main" href="{it["big"][0][0]}">{img(dict(it, ph=it["big"]), True, True)}</a>' if it["ph"] else img(it)
     if len(it["ph"]) > 1:
@@ -523,7 +579,7 @@ for it in items:
         inst = (f'<div class="note">{ico("tool", 28)}<div><b>Купите с установкой</b><p>Поставим деталь в сервисе Kandix: {ADDR}. При заказе ремонта диагностика бесплатна, стоимость согласуем до начала работ. '
                 f'<a href="/ustanovka.html">Цены и порядок</a></p><a class="btn alt sm" href="{tg(f"Здравствуйте! Хочу записаться на установку: {name[:90]}, артикул " + it["sku"])}">Записаться в Telegram</a></div></div>')
     ask = f'<a class="btn alt" href="{tg(f"Здравствуйте! Сообщите о поступлении: {name[:90]}, артикул " + it["sku"])}">Сообщить о поступлении</a>' if not it["ok"] else ""
-    body = (cr + f'<div class="prod"><div class="gal">{gal}</div><div><h1>{E(it["title"])}</h1><div class="sku">Артикул: <b>{E(it["sku"])}</b></div>'
+    body = (cr + f'<div class="prod"><div class="gal">{gal}</div><div><h1>{E(h1)}</h1><div class="sku">Артикул: <b>{E(it["sku"])}</b></div>'
             f'<div class="price big">{pr} р.</div><div class="av {"ok" if it["ok"] else "wait"}">{E(it["av"])}{"" if it["ok"] else " — срок поставки в Гомель уточняйте по телефону"}</div>'
             f'<div class="buy"><button class="btn add" {data(it)}>В корзину</button><a class="btn alt" href="tel:{TEL}">Позвонить</a>{ask}<button class="btn alt fav" aria-label="В избранное" {data(it)}>{ico("heart", 20)}</button></div>'
             f'<ul class="facts"><li>{pic("dostavka", 40)}<span>По Гомелю 5 р., по Беларуси Европочтой, самовывоз: ул. Рогачёвская, 13</span></li><li>{pic("oplata", 40)}<span>Оплата при получении или в магазине</span></li>'
@@ -539,13 +595,14 @@ for it in items:
     if it["ph"]: prod["image"] = [SITE + u for u, _, _ in it["big"]]
     if brand: prod["brand"] = {"@type": "Brand", "name": brand}
     tail = f" — {pr} р., купить в Беларуси | Kandix"
-    title = cut(name, 92 - len(tail)) + tail
+    title = cut(head, 92 - len(tail)) + tail
     seen_titles[title] += 1
     if seen_titles[title] > 1:
         tail = f", {it['sku']}{tail}"
-        title = cut(name, 92 - len(tail)) + tail
-    OUT[f"/p/{it['slug']}.html"] = layout(title, body, f"{cut(name, 95)}. Цена {pr} р., артикул {it['sku']}. Доставка по Гомелю и всей Беларуси, оплата при получении.{' Установка в Гомеле.' if kind in INSTALL else ''}",
-                                          f"/p/{it['slug']}.html", LD(prod) + ld, it["ph"][0][0] if it["ph"] else "/og-kandix.png", "product")
+        title = cut(head, 92 - len(tail)) + tail
+    OUT[f"/p/{it['slug']}.html"] = layout(title, body, f"{cut(head, 95)}. Цена {pr} р., артикул {it['sku']}. Доставка по Гомелю и всей Беларуси, оплата при получении.{' Установка в Гомеле.' if kind in INSTALL else ''}",
+                                          f"/p/{it['slug']}.html", LD(prod) + ld, it["ph"][0][0] if it["ph"] else "/og-kandix.png", "product",
+                                          kw=kwords(re.split(r" (?:для|к) |,|\(", head)[0], *[f"{nouns(kind, c)} {a}" for a, _ in it["models"][:4]], c["full"], f"артикул {it['sku']}", "купить в гомеле", "беларусь", "цена"))
 
 
 # --- главная
@@ -612,7 +669,7 @@ home = (f'<div class="banner"><div><h1>Запчасти для телефоно�
         f'<section class="k-benefits">{ben}</section><nav id="catalog" class="kgrid" aria-label="Категории товаров и сервис">{tiles}</nav>{sel}{secs}{home_seo}')
 OUT["/index.html"] = layout("Запчасти для телефонов, ноутбуков и бытовой техники — Гомель, Беларусь | Kandix", home,
                             f"Магазин запчастей Kandix: {goods(len(items))}. Дисплеи, аккумуляторы, клавиатуры, детали бытовой техники. Гомель, доставка по всей Беларуси, установка в сервисе.", "/",
-                            LD(biz) + LD({"@context": "https://schema.org", "@type": "WebSite", "name": "Kandix", "url": SITE + "/"}))
+                            kw="запчасти для телефонов, запчасти для ноутбуков, запчасти для бытовой техники, дисплей, аккумулятор, купить в гомеле, доставка по беларуси", head=LD(biz) + LD({"@context": "https://schema.org", "@type": "WebSite", "name": "Kandix", "url": SITE + "/"}))
 
 
 # --- модели
@@ -621,6 +678,40 @@ def ask_price(m, its, kinds, q):
     return f"<details><summary>{q} {E(m)}?</summary><p>В магазине {goods(len(l))}, цена детали {span(l)} Работа мастера считается отдельно: ремонт телефона стоит от 30 р., точную сумму назовём после диагностики.</p></details>" if l else ""
 
 
+DUO = {"display": ("displey", "Дисплей", "дисплея", ("дисплей", "дисплея", "дисплеев"), "kakoy-displey-vybrat"), "battery": ("akkumulyator", "Аккумулятор", "аккумулятора", ("аккумулятор", "аккумулятора", "аккумуляторов"), "kogda-menyat-akkumulyator-telefona")}
+def duo(b, m, x, kind):
+    """Страница «Дисплей для Samsung A52»: сравнение вариантов. Нужна, когда выбор из трёх и больше."""
+    l = sorted((i for i in x["its"] if CATS[i["path"]]["kind"] == kind), key=lambda i: (i["price"], i["title"]))
+    return l if len(l) >= 3 else []
+
+
+def tech(t, kind):
+    t = t.lower()
+    if kind == "display":
+        k = "Soft OLED" if "soft oled" in t else "Hard OLED" if "hard oled" in t else "OLED" if re.search(r"\boled|amoled", t) else "In-Cell" if re.search("in-?cell", t) else "TFT" if "tft" in t else "оригинал, по данным поставщика" if "оригинал" in t else "тип уточняйте"
+        return k + (", в раме" if re.search(r"в рам|с рамкой", t) else ", без рамы")
+    a = seo.num(r"(\d{3,5}) ?m ?ah", t)
+    return f"{a} мА·ч" if a else "ёмкость уточняйте"
+
+
+for (b, m), x in MODEL.items():
+    for kind, (sl, N1, N2, N3, art) in DUO.items():
+        l = duo(b, m, x, kind)
+        if not l: continue
+        u = x["url"][:-5] + f"-{sl}.html"
+        x.setdefault("duo", []).append((u, N1))
+        ch = [("Каталог", "/"), (CATS[(b,)]["full"], CATS[(b,)]["url"]), (m, x["url"]), (N1, u)]
+        g = seo.GUIDE[kind]
+        tab = "".join(f'<tr><td><a href="/p/{i["slug"]}.html">{E(cut(human(i["title"], kind), 90))}</a></td><td>{tech(i["title"], kind)}</td><td>{price(i["price"])} р.</td></tr>' for i in l)
+        oth = [i for k in WITH[kind] for i in x["its"] if CATS[i["path"]]["kind"] == k][:6]
+        body = ('<div class="crumbs">' + "".join(f'<a href="{y}">{E(n)}</a> › ' for n, y in ch[:-1]) + f'<span>{N1}</span></div><h1>{N1} для {E(m)}</h1><p class="cat-intro">Для {E(m)} есть {len(l)} {plural(len(l), *N3)}: цены {span(l)} '
+                f'Самый доступный: {tech(l[0]["title"], kind)}. Купить можно в Гомеле или с доставкой по Беларуси, установим в своём сервисе.</p><h2>Сравнение вариантов и цен</h2><table class="sp cmpt">{tab}</table><h2>{N1} {E(m)}: товары</h2><div class="grid">{"".join(card(i) for i in l)}</div>'
+                f'<section class="seo"><h2>{g[0]}</h2>' + "".join(f"<p>{y}</p>" for y in g[1]) + f'<p><a href="/stati/{art}.html">{E(stati.TITLE[art])}</a></p><h2>Замена {N2} {E(m)} в Гомеле</h2><h3>Сколько стоит</h3><p>Деталь: {span(l)} Работа считается отдельно, ремонт телефона от 30 р. Точную сумму назовём после диагностики и согласуем до начала работ.</p>'
+                f'<h3>Где</h3><p>Сервис Kandix, {ADDR}. {HOURS}. <a href="/ustanovka.html">Как проходит установка</a></p><h3>Если вы в другом городе</h3><p>Отправим деталь Европочтой: {PLACES}. Оплата при получении.</p><p><a href="{x["url"]}">Все запчасти для {E(m)}</a></p></section>' + (f"<h2>Пригодится при замене</h2>{mini(oth)}" if oth else ""))
+        OUT[u] = layout(f"{N1} {m} — купить в Беларуси, цена от {price(l[0]['price'])} р. | Kandix", body, f"{N1} для {m}: {len(l)} {plural(len(l), *N3)}, цены {span(l)} Сравнение вариантов, установка в Гомеле, доставка по всей Беларуси.", u,
+            LD({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": n, "name": q, "item": SITE + y} for n, (q, y) in enumerate(ch, 1)]}) +
+            LD({"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(l), "itemListElement": [{"@type": "ListItem", "position": n, "url": f"{SITE}/p/{i['slug']}.html"} for n, i in enumerate(l, 1)]}),
+            next((i["ph"][0][0] for i in l if i["ph"]), "/og-kandix.png"), kw=kwords(f"{N1} {m}", f"замена {N2} {m}", f"купить {N1} {m}", "цена", "гомель", "беларусь"))
 ORDER = ["display", "battery", "reglass", "cover", "film", "flex", "camglass", "camera", "sound", "sim", "tape"]
 for (b, m), x in MODEL.items():
     its, grp = x["its"], collections.defaultdict(list)
@@ -636,7 +727,7 @@ for (b, m), x in MODEL.items():
     tab = "".join(f'<tr><td><a href="#g{n}">{E(CATS[k]["in"])}</a></td><td>{len(grp[k])} шт.</td><td>{span(grp[k])}</td></tr>' for n, k in enumerate(ks))
     names = [CATS[k]["in"].lower() for k in ks]
     body = (f'{cr}<h1>Запчасти для {E(m)}</h1><p class="cat-intro">Для {E(m)} есть {goods(len(its))}: {", ".join(names[:5])}{" и другое" if len(names) > 5 else ""}. Цены {span(its)} '
-            f'Магазин в Гомеле, отправляем по всей Беларуси.' + (f' Коды модели: {E(", ".join(codes[:8]))}.' if codes else "") + f'</p><table class="sp">{tab}</table>' +
+            f'Магазин в Гомеле, отправляем по всей Беларуси.' + (f' Коды модели: {E(", ".join(codes[:8]))}.' if codes else "") + f'</p>' + ("<p>Сравнить: " + ", ".join(f'<a href="{y}">{n} для {E(m)}</a>' for y, n in x.get("duo", [])) + "</p>" if x.get("duo") else "") + f'<table class="sp">{tab}</table>' +
             "".join(f'<h2 id="g{n}">{E(CATS[k]["in"])} для {E(m)}</h2><div class="grid">{"".join(card(i) for i in sorted(grp[k], key=lambda i: (i["price"], i["title"])))}</div>' for n, k in enumerate(ks)))
     l = [y for (bb, _), y in MODEL.items() if bb == b]
     j = l.index(x)
@@ -651,7 +742,7 @@ for (b, m), x in MODEL.items():
         {"@type": "ListItem", "position": n, "url": f"{SITE}/p/{i['slug']}.html"} for n, i in enumerate(its, 1)]})
     OUT[x["url"]] = layout(f"Запчасти для {m}: {', '.join(first)} — купить в Беларуси | Kandix", body,
                            f"Запчасти для {m}: {goods(len(its))}, {', '.join(names[:4])}. Цены от {price(min(i['price'] for i in its))} р. Гомель, доставка по всей Беларуси, установка в сервисе.",
-                           x["url"], ld, next((i["ph"][0][0] for k in ks for i in grp[k] if i["ph"]), "/og-kandix.png"))
+                           x["url"], ld, next((i["ph"][0][0] for k in ks for i in grp[k] if i["ph"]), "/og-kandix.png"), kw=kwords(f"запчасти {m}", *[f"{NOUN.get(CATS[k]['kind'], CATS[k]['in'])} {m}" for k in ks[:6]], *codes[:3], "купить", "гомель", "беларусь"))
 cr, ld = crumbs((), ("Запчасти по моделям", "/modeli.html"))
 OUT["/modeli.html"] = layout("Запчасти для телефонов по моделям — Гомель, Беларусь | Kandix", f'{cr}<h1>Запчасти для телефонов по моделям</h1><p class="cat-intro">Выберите телефон, и увидите все детали для него: экран, аккумулятор, шлейфы, крышку, защитное стекло. '
     f'Не знаете модель? <a href="/stati/kak-uznat-model-telefona.html">Как её узнать</a></p>' + "".join(f'<h2>{E(BRAND[b])}</h2>{allm(b).replace("<b>Запчасти по моделям:</b>", "").replace('"chips"', '"chips all"')}' for b in BRAND),
@@ -676,7 +767,7 @@ for a in stati.ARTICLES:
             (f"<h2>Читайте также</h2><ul>{rel}</ul>" if rel else "") + "</article>")
     OUT[u] = layout(f"{a['title']} | Kandix", body, a["desc"], u, LD({"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"], "datePublished": a["date"], "dateModified": a["date"],
         "image": SITE + "/og-kandix.png", "mainEntityOfPage": SITE + u, "author": {"@type": "Organization", "name": "Kandix", "url": SITE + "/"}, "publisher": {"@type": "Organization", "name": "Kandix", "logo": {"@type": "ImageObject", "url": SITE + "/og-kandix.png"}}}) +
-        LD({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": n, "name": q, "item": SITE + y} for n, (q, y) in enumerate(ch, 1)]}), typ="article")
+        LD({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": n, "name": q, "item": SITE + y} for n, (q, y) in enumerate(ch, 1)]}), typ="article", kw=kwords(*re.split(r"[:,] ", a["title"]), a["tag"], "запчасти", "ремонт", "гомель", "беларусь"))
 cr, ld = crumbs((), ("Статьи", "/stati.html"))
 OUT["/stati.html"] = layout("Статьи о ремонте телефонов, ноутбуков и бытовой техники | Kandix", f'{cr}<h1>Статьи о ремонте и подборе запчастей</h1><div class="seo">' + "".join(
     f"<h2>{t}</h2><ul>" + "".join(f'<li><a href="/stati/{a["slug"]}.html"><b>{E(a["title"])}</b></a><br>{E(a["desc"])}</li>' for a in stati.ARTICLES if a["tag"] == t) + "</ul>" for t in dict.fromkeys(a["tag"] for a in stati.ARTICLES)) + "</div>",
@@ -686,7 +777,7 @@ OUT["/stati.html"] = layout("Статьи о ремонте телефонов, 
 # --- служебные страницы
 def page(url, title, desc, body, robots="", crumb=True):
     cr, ld = crumbs((), (title, url)) if crumb else ("", "")
-    OUT[url] = layout(f"{PG_T.get(url, title)} | Kandix", f'{cr}<h1>{title}</h1><div class="hero">{body}</div>', desc, url, ld, robots=robots)
+    OUT[url] = layout(f"{PG_T.get(url, title)} | Kandix", f'{cr}<h1>{title}</h1><div class="hero">{body}</div>', desc, url, ld, robots=robots, kw="" if robots else kwords(PG_T.get(url, title), "запчасти", "kandix", "гомель", "беларусь"))
 
 
 PG_T = {"/delivery.html": "Доставка запчастей по Гомелю и всей Беларуси, оплата", "/garantiya.html": "Гарантия на запчасти для телефонов и ноутбуков", "/ustanovka.html": "Установка запчастей в Гомеле: цены и порядок",

@@ -3,4 +3,12 @@ Allow: /
 Disallow: /tools/
 Disallow: /cart.html
 Disallow: /izbrannoe.html
+
+User-agent: Yandex
+Allow: /
+Disallow: /tools/
+Disallow: /cart.html
+Disallow: /izbrannoe.html
+Clean-param: model&color&type&min&max&sort&stock
+
 Sitemap: https://shop.kandix.by/sitemap.xml

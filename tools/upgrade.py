@@ -8,6 +8,9 @@
 import collections, datetime, glob, hashlib, html, json, os, re, sys, urllib.parse
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import seo, stati
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = "https://shop.kandix.by"
@@ -192,7 +195,7 @@ def load():
                 pre = PREFIX.get(path[0], "")
                 for m in split_models(v):
                     full = m if not pre or re.match(rf"{pre}\b|Honor|Huawei", m, re.I) else f"{pre} {m}"
-                    short = re.sub(r"\s+", " ", re.sub(r"\s*\((?!\d{4}\))[^()]*\)?", "", full)).strip()
+                    short = re.sub(r"\s+", " ", re.sub(r"\s*\((?!\d{4}\))[^()]*\)?", "", full)).strip(" .")
                     it["models"].append((short, full))
         finish(it, slug)
         items.append(it)
@@ -216,7 +219,7 @@ ABOUT = {
     "sim": ("Держатель или коннектор SIM-карты: на замену сломанному или потерянному лотку.", "Сверьте цвет корпуса и число SIM-карт."),
     "flex": ("Шлейф или плата для ремонта зарядки, кнопок, разъёмов или соединения между платами.", "Сверьте код модели: у версий одного телефона платы могут отличаться."),
     "tape": ("Скотч для сборки корпуса или крепления аккумулятора. Нужен после каждого вскрытия устройства.", "Перед приклейкой удалите остатки старого клея и обезжирьте поверхность."),
-    "reglass": ("Стекло для переклейки: меняют только разбитое стекло, а рабочая матрица остаётся.", "Для работы нужны сепаратор и клеевая плёнка, проще отдать дисплей мастеру."),
+    "reglass": ("Стекло для переклейки: меняют только разбитое стекло, а рабочая матрица остаётся.", "Для работы нужны нагрев и сепаратор, проще отдать дисплей мастеру."),
     "cover": ("Корпусная деталь на замену разбитой или поцарапанной.", "Сверьте код модели, цвет и форму выреза под камеру."),
     "film": ("Защита экрана от царапин и трещин при падении.", "Перед наклейкой обезжирьте экран и уберите пылинки."),
     "keyboard": ("Клавиатура для ноутбука на замену залитой или с неработающими клавишами.", "Сверьте форму клавиши Enter, крепления и положение шлейфа со старой клавиатурой."),
@@ -282,7 +285,7 @@ def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="websi
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>
 <meta name="description" content="{d}">{robots}<link rel="canonical" href="{SITE}{canon}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#16222c">
-<meta property="og:site_name" content="Kandix"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{SITE}{canon}"><meta property="og:type" content="{typ}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Kandix"><meta property="og:locale" content="ru_BY"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{SITE}{canon}"><meta property="og:type" content="{typ}"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/s.css?v={VER}">{head}</head><body>
 <header class="top"><div class="in"><a class="logo" href="/" aria-label="Kandix — на главную">{LOGO}<span>KANDIX<small>запчасти · Гомель</small></span></a>
 <a class="catbtn" id="catbtn" href="/#catalog">{ico("grid", 20)}Каталог</a>
@@ -291,7 +294,7 @@ def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="websi
 <a class="ic" href="/izbrannoe.html" aria-label="Избранное">{ico("heart")}<b id="favn" hidden></b></a><a class="ic" href="/cart.html" aria-label="Корзина">{ico("cart")}<b id="cartn" hidden></b></a><a id="cartsum" href="/cart.html" tabindex="-1" hidden></a></div></header>
 <div class="srch"><input id="q" type="search" aria-label="Поиск по каталогу" placeholder="Модель, деталь или артикул" autocomplete="off"><div id="res"></div></div>
 <main>{body}</main>
-<footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("/hity.html", "Хиты продаж"), ("/novinki.html", "Новинки"), ("https://kandix.by/", "Ремонт техники")])}</div>
+<footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("/hity.html", "Хиты продаж"), ("/novinki.html", "Новинки"), ("/modeli.html", "Запчасти по моделям"), ("/stati.html", "Статьи"), ("https://kandix.by/", "Ремонт техники")])}</div>
 <b>Kandix</b> — {ADDR}. Тел. <a href="tel:{TEL}">{PHONE}</a>, <a href="mailto:{MAIL}">{MAIL}</a>. {HOURS}.<br>
 Цены указаны в белорусских рублях. Наличие и сроки поставки уточняйте по телефону. Информация на сайте не является публичной офертой.</div></footer>
 <button id="chatbtn" type="button" aria-label="Открыть чат">{ico("chat", 28)}</button>
@@ -362,7 +365,7 @@ for it in items:
         tree[it["path"][:d]].append(it)
 for p, its in tree.items():
     f = f"{ROOT}/c/{'/'.join(p)}/index.html"
-    h1 = re.sub(r" в Гомеле$", "", U(re.search(r"<h1>(.*?)</h1>", rd(f))[1])) if os.path.exists(f) else p[-1].replace("_", " ").capitalize()
+    h1 = re.sub(r" в Гомеле( и по Беларуси)?$", "", U(re.search(r"<h1>(.*?)</h1>", rd(f))[1])) if os.path.exists(f) else p[-1].replace("_", " ").capitalize()
     kind, full, inn, sub = cat_info(p, h1)
     CATS[p] = dict(kind=kind, full=full, sub=sub, url="/c/" + "/".join(p) + "/", n=len(its), **{"in": inn})
 kids = collections.defaultdict(list)
@@ -375,6 +378,59 @@ menu = [g for g in menu if g[1]]
 theme["search.js"] = theme["search.js"].replace("__MENU__", J(menu)).replace("__INFO__", J(MENU + [("https://kandix.by/", "Ремонт техники")]))
 VER = hashlib.md5("".join(theme.values()).encode()).hexdigest()[:8]
 OUT.update({"/" + k: v for k, v in theme.items()})
+
+# --- страницы моделей: телефон, для которого есть детали разных типов
+TR = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя", "a b v g d e e zh z i y k l m n o p r s t u f h c ch sh sch _ y _ e yu ya".split()))
+by_phone = collections.defaultdict(list)
+for it in items:
+    if it["path"][0] in BRAND:
+        for m in it["mset"]: by_phone[(it["path"][0], m)].append(it)
+MODEL = {}
+for (b, m), its in sorted(by_phone.items(), key=lambda x: (x[0][0], natural(x[0][1]))):
+    if len(its) < 6 or len({i["path"] for i in its}) < 3: continue
+    u = re.sub(r"[^a-z0-9]+", "-", "".join(TR.get(ch, ch) for ch in m.lower().replace("+", " plus"))).strip("-")
+    while f"/modeli/{u}.html" in {x["url"] for x in MODEL.values()}: u += "-2"
+    MODEL[(b, m)] = dict(url=f"/modeli/{u}.html", its=its, name=m)
+PLACES = "Минск, Брест, Витебск, Гродно, Могилёв и другие города"
+
+
+def mlink(b, m):
+    """Страница модели, а если её нет — фильтр в разделе."""
+    return MODEL[(b, m)]["url"] if (b, m) in MODEL else f"/c/{b}/?model={urllib.parse.quote(m)}"
+
+
+def span(its):
+    a, z = min(i["price"] for i in its), max(i["price"] for i in its)
+    return f"{price(a)} р." if a == z else f"от {price(a)} до {price(z)} р."
+
+
+def allm(b):
+    l = [x for (k, _), x in MODEL.items() if k == b]
+    return f'<div class="chips"><b>Запчасти по моделям:</b>' + "".join(f'<a href="{x["url"]}">{E(x["name"])}</a>' for x in l) + "</div>" if l else ""
+
+
+def guide(p, c, its):
+    """Советы и цены внизу категории."""
+    top, deep = p[0], len(p) > 1 and p[0] not in BRAND
+    g = seo.BT.get(top) if c["kind"] == "bt" else seo.GUIDE.get(c["kind"])
+    out = ""
+    if len(p) == 1 and top in BRAND:
+        g = ("Как найти деталь для своей модели", [seo.WHERE[BRAND[top]], "Выберите тип детали или модель. На странице модели собраны все подходящие запчасти: экран, аккумулятор, шлейфы, крышка, защитное стекло."], "kak-uznat-model-telefona")
+    if g:
+        h, ps, art = g
+        out += f"<h2>{h}</h2>" + "".join(f"<p>{x}</p>" for x in (ps[:1] if deep else ps)) + (f'<p><a href="/stati/{art}.html">{E(stati.TITLE[art])}</a></p>' if art else "")
+    cnt = collections.defaultdict(list)
+    for i in its:
+        for m in i["mset"]: cnt[m].append(i)
+    best = sorted((m for m in cnt if len(cnt[m]) > 1), key=lambda m: (-len(cnt[m]), natural(m)))[:12]
+    if len(best) > 3 and c["kind"] != "bt":
+        out += (f"<h2>{E(c['full'])}: цены по моделям</h2><table class=sp>" + "".join(
+            f'<tr><td><a href="{mlink(top, m) if top in BRAND else c["url"] + "?model=" + urllib.parse.quote(m)}">{E(m)}</a></td><td>{goods(len(cnt[m]))}, {span(cnt[m])}</td></tr>' for m in sorted(best, key=natural)) + "</table>")
+    pr = sorted(i["price"] for i in its)
+    out += (f"<h2>Купить в Гомеле и с доставкой по Беларуси</h2><p>{E(c['full'])} стоят {span(its)}" + (f", половина товаров — до {price(pr[len(pr) // 2])} р." if len(pr) > 7 else "") +
+            f" Забрать заказ можно в Гомеле, ул. Рогачёвская, 13. По городу привезём за 5 р., по Беларуси отправим Европочтой: {PLACES}. Оплата при получении.</p>")
+    return f'<section class="seo">{out}</section>'
+
 
 # --- категории
 faq = '<section class="faq"><h2>Вопросы и ответы</h2>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ) + "</section>"
@@ -412,15 +468,15 @@ for p, its in tree.items():
         intro = (f'<p class="cat-intro">{c["full"]}: {goods(len(own))}, цены от {price(lo)} р. {what} '
                  + ("Деталь можно купить с установкой в сервисе Kandix. " if c["kind"] in INSTALL or p[0] in BRAND else "") +
                  "Доставка по Гомелю 5 р., по Беларуси Европочтой.</p>") if k == 1 else ""
-        body = (cr + f"<h1>{E(c['full'])} в Гомеле</h1>" + intro + (f'<div class="grid subs">{subs}</div>' if subs and k == 1 else "") + (chips if k == 1 else "") + FILTER +
+        body = (cr + f"<h1>{E(c['full'])} в Гомеле и по Беларуси</h1>" + intro + (f'<div class="grid subs">{subs}</div>' if subs and k == 1 else "") + (chips if k == 1 else "") + FILTER +
                 f'<div class="grid" id="grid" data-src="{c["url"]}items.json">{"".join(card(i, k == 1 and not subs and j < 4) for j, i in enumerate(chunk))}</div>'
-                f'<div id="more"></div>' + pager(c["url"], n, k) + near + ((faq_bt if c["kind"] == "bt" else faq) if k == 1 else ""))
+                f'<div id="more"></div>' + pager(c["url"], n, k) + near + (guide(p, c, own) if k == 1 else "") + (allm(p[0]) if k == 1 and len(p) == 1 and p[0] in BRAND else "") + ((faq_bt if c["kind"] == "bt" else faq) if k == 1 else ""))
         ld += LD({"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(chunk), "itemListElement": [
             {"@type": "ListItem", "position": j, "url": f"{SITE}/p/{i['slug']}.html"} for j, i in enumerate(chunk, (k - 1) * PER_PAGE + 1)]})
         pg = "" if k == 1 else f", страница {k}"
         OUT[url + ("index.html" if k == 1 else "")] = layout(
-            f"{cut(c['full'], 48)} — купить в Гомеле{pg} | Kandix", body,
-            f"{c['full']} в Гомеле{pg}: {goods(len(own))}, цены от {price(lo)} р. Доставка по Гомелю 5 р., по Беларуси Европочтой. Тел. {PHONE}.", url, ld, og)
+            f"{cut(c['full'], 54)} — купить в Гомеле и Беларуси{pg} | Kandix", body,
+            f"{c['full']}{pg}: {goods(len(own))}, цены от {price(lo)} р. Магазин в Гомеле, доставка по всей Беларуси, оплата при получении. Тел. {PHONE}.", url, ld, og)
 
 # --- товары
 by_model = collections.defaultdict(list)
@@ -450,9 +506,11 @@ for it in items:
     fits = [b for _, b in it["models"]]
     fit_html = ""
     if fits:
-        fit_html = ('<section class="fit"><h2>Подходит для</h2><p>' + ", ".join(f'<a href="/c/{p[0]}/?model={urllib.parse.quote(a)}" title="Все запчасти для этой модели">{E(b)}</a>' for a, b in it["models"]) +
+        fit_html = ('<section class="fit"><h2>Подходит для</h2><p>' + ", ".join(f'<a href="{mlink(p[0], a)}" title="Все запчасти для этой модели">{E(b)}</a>' for a, b in it["models"]) +
                     '</p><p class="mut">' + ("Нажмите на бренд, чтобы увидеть все детали для него." if kind == "bt" else "Нажмите на модель, чтобы увидеть все запчасти для неё.") + '</p></section>')
-    desc_html = f"<h2>Описание</h2><p>{what} {tip}</p>" if what else ""
+    own_text = " ".join(seo.attrs(kind, name))
+    desc_html = (f"<h2>Описание</h2>" + (f"<p>{what}</p>" if what else "") + (f"<p>{own_text}</p>" if own_text else "") + (f"<p>{tip}</p>" if tip else "") +
+                 f"<p>Купить можно в Гомеле на ул. Рогачёвской, 13 или с доставкой Европочтой по Беларуси. Оплата при получении.</p>")
     sp = "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>" for a, b in it["specs"])
     gal = f'<a class="main" href="{it["big"][0][0]}">{img(dict(it, ph=it["big"]), True, True)}</a>' if it["ph"] else img(it)
     if len(it["ph"]) > 1:
@@ -474,19 +532,19 @@ for it in items:
             (f"<h2>Другие детали для {'этого бренда' if kind == 'bt' else 'этой модели'}</h2>{mini(other[:6])}" if other else "") + (f"<h2>Похожие товары</h2>{mini(same[:6])}" if same else "") +
             f'<div class="chips"><b>Ещё:</b><a href="{c["url"]}">{E(c["full"])}</a>' + (f'<a href="{CATS[p[:1]]["url"]}">{E(CATS[p[:1]]["full"])}</a>' if len(p) > 1 else "") +
             ('<a href="/c/instrument/lopatki/">Лопатки для вскрытия</a><a href="/c/instrument/otvertki/">Отвёртки</a>' if kind in INSTALL - {"conn", "chip", "film"} else "") + "</div>")
-    d1 = f"{name}. " + (f"Подходит для: {', '.join(fits[:4])}. " if fits else "") + (what + " " if what else "") + ("Доставка по Беларуси." if kind == "bt" else "Доставка по Беларуси, установка в сервисе Kandix в Гомеле.")
+    d1 = f"{name}. " + (f"Подходит для: {', '.join(fits[:4])}. " if fits else "") + (what + " " if what else "") + (own_text + " " if own_text else "") + ("Доставка по Беларуси." if kind == "bt" else "Доставка по Беларуси, установка в сервисе Kandix в Гомеле.")
     prod = {"@context": "https://schema.org", "@type": "Product", "name": it["title"], "sku": it["sku"], "description": d1, "category": c["full"],
             "offers": {"@type": "Offer", "price": f"{it['price']:.2f}", "priceCurrency": "BYN", "availability": "https://schema.org/" + ("InStock" if it["ok"] else "BackOrder"),
                        "itemCondition": "https://schema.org/NewCondition", "url": f"{SITE}/p/{it['slug']}.html", "seller": {"@type": "Organization", "name": "Kandix"}}}
     if it["ph"]: prod["image"] = [SITE + u for u, _, _ in it["big"]]
     if brand: prod["brand"] = {"@type": "Brand", "name": brand}
-    tail = f" — {pr} р. | Kandix"
-    title = cut(name, 70 - len(tail)) + tail
+    tail = f" — {pr} р., купить в Беларуси | Kandix"
+    title = cut(name, 92 - len(tail)) + tail
     seen_titles[title] += 1
     if seen_titles[title] > 1:
         tail = f", {it['sku']}{tail}"
-        title = cut(name, 70 - len(tail)) + tail
-    OUT[f"/p/{it['slug']}.html"] = layout(title, body, f"{cut(name, 95)}. Артикул {it['sku']}, цена {pr} р. Доставка по Гомелю 5 р., по Беларуси Европочтой.{'' if kind == 'bt' else ' Установка в сервисе.'}",
+        title = cut(name, 92 - len(tail)) + tail
+    OUT[f"/p/{it['slug']}.html"] = layout(title, body, f"{cut(name, 95)}. Цена {pr} р., артикул {it['sku']}. Доставка по Гомелю и всей Беларуси, оплата при получении.{' Установка в Гомеле.' if kind in INSTALL else ''}",
                                           f"/p/{it['slug']}.html", LD(prod) + ld, it["ph"][0][0] if it["ph"] else "/og-kandix.png", "product")
 
 
@@ -539,25 +597,104 @@ ben = "".join(f'<a href="{u}">{pic(i)}<span><b>{a}</b>{b}</span></a>' for u, i, 
     ("/novinki.html" if news else "#catalog", "novinki", "Новинки", "Свежие поступления"), ("https://kandix.by/otzyvy/", "otzyvy", "Отзывы", "Что говорят о сервисе")])
 biz = {"@context": "https://schema.org", "@type": "Store", "@id": SITE + "/#store", "name": "Kandix", "url": SITE + "/", "telephone": TEL, "email": MAIL, "image": SITE + "/og-kandix.png",
        "logo": SITE + "/logo.svg", "priceRange": "BYN", "currenciesAccepted": "BYN", "openingHours": ["Mo-Fr 10:00-18:30", "Sa-Su 10:00-16:00"], "sameAs": ["https://kandix.by/"],
-       "address": {"@type": "PostalAddress", "streetAddress": "ул. Рогачёвская, 13", "addressLocality": "Гомель", "addressCountry": "BY"}}
-home = (f'<div class="banner"><div><h1>Запчасти для телефонов, ноутбуков и бытовой техники в Гомеле</h1><p>{goods(len(items))}. Купите деталь, а мы установим её в сервисе Kandix. При заказе ремонта диагностика бесплатна, на работу даём гарантию.</p>'
+       "address": {"@type": "PostalAddress", "streetAddress": "ул. Рогачёвская, 13", "addressLocality": "Гомель", "addressCountry": "BY"}, "areaServed": [{"@type": "City", "name": "Гомель"}, {"@type": "Country", "name": "Беларусь"}]}
+def top_models(b, n=12):
+    l = sorted((x for (k, _), x in MODEL.items() if k == b), key=lambda x: (-len(x["its"]), natural(x["name"])))[:n]
+    return "".join(f'<a href="{x["url"]}">{E(x["name"])}</a>' for x in l)
+
+
+home_seo = ('<section class="seo"><h2>Запчасти по моделям телефонов</h2>' + "".join(f'<div class="chips"><b>{E(BRAND[b])}:</b>{top_models(b, 8)}</div>' for b in list(BRAND)[:5]) +
+            f'<p><a href="/modeli.html">Все модели</a></p><h2>Полезные статьи</h2><ul>' + "".join(f'<li><a href="/stati/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in stati.ARTICLES[:8]) +
+            f'</ul><p><a href="/stati.html">Все статьи</a></p><h2>Магазин запчастей в Гомеле с доставкой по Беларуси</h2><p>Kandix продаёт детали для телефонов, ноутбуков и бытовой техники и сам их устанавливает: магазин и сервис работают по одному адресу, {ADDR}. '
+            f'По Гомелю привозит курьер, в остальные города отправляем Европочтой: {PLACES}. Платите при получении.</p><p>Не знаете, какая деталь нужна? Пришлите модель или фото старой детали в <a href="{TG}">Telegram</a> или <a href="{VIBER}">Viber</a>, поможем подобрать.</p></section>')
+home = (f'<div class="banner"><div><h1>Запчасти для телефонов, ноутбуков и бытовой техники в Гомеле и по всей Беларуси</h1><p>{goods(len(items))}. Купите деталь, а мы установим её в сервисе Kandix. При заказе ремонта диагностика бесплатна, на работу даём гарантию.</p>'
         f'<div class="buy"><a class="btn" href="/ustanovka.html">Установка в сервисе</a><a class="btn alt" href="{TG}">Подобрать деталь в Telegram</a></div></div></div>'
-        f'<section class="k-benefits">{ben}</section><nav id="catalog" class="kgrid" aria-label="Категории товаров и сервис">{tiles}</nav>{sel}{secs}')
-OUT["/index.html"] = layout("Запчасти для телефонов, ноутбуков и техники в Гомеле | Kandix", home,
-                            f"Магазин запчастей Kandix в Гомеле: {goods(len(items))}. Дисплеи, аккумуляторы, клавиатуры, детали бытовой техники. Установка в сервисе, доставка по Беларуси.", "/",
+        f'<section class="k-benefits">{ben}</section><nav id="catalog" class="kgrid" aria-label="Категории товаров и сервис">{tiles}</nav>{sel}{secs}{home_seo}')
+OUT["/index.html"] = layout("Запчасти для телефонов, ноутбуков и бытовой техники — Гомель, Беларусь | Kandix", home,
+                            f"Магазин запчастей Kandix: {goods(len(items))}. Дисплеи, аккумуляторы, клавиатуры, детали бытовой техники. Гомель, доставка по всей Беларуси, установка в сервисе.", "/",
                             LD(biz) + LD({"@context": "https://schema.org", "@type": "WebSite", "name": "Kandix", "url": SITE + "/"}))
+
+
+# --- модели
+def ask_price(m, its, kinds, q):
+    l = [i for i in its if CATS[i["path"]]["kind"] in kinds]
+    return f"<details><summary>{q} {E(m)}?</summary><p>В магазине {goods(len(l))}, цена детали {span(l)} Работа мастера считается отдельно: ремонт телефона стоит от 30 р., точную сумму назовём после диагностики.</p></details>" if l else ""
+
+
+ORDER = ["display", "battery", "reglass", "cover", "film", "flex", "camglass", "camera", "sound", "sim", "tape"]
+for (b, m), x in MODEL.items():
+    its, grp = x["its"], collections.defaultdict(list)
+    for i in its: grp[i["path"]].append(i)
+    ks = sorted(grp, key=lambda k: (ORDER.index(CATS[k]["kind"]) if CATS[k]["kind"] in ORDER else 99, k))
+    cr, ld = crumbs((b,), (m, x["url"]))
+    codes = []
+    for i in its:
+        for a, full in i["models"]:
+            if a == m:
+                for cd in re.findall(r"\(([^()]*\d[^()]*)\)", full):
+                    codes += [y.strip() for y in re.split(r"[,/]", cd) if re.fullmatch(r"[A-Z0-9][A-Za-z0-9-]{3,}", y.strip()) and y.strip() not in codes and not re.fullmatch(r"\d{4}", y.strip())]
+    tab = "".join(f'<tr><td><a href="#g{n}">{E(CATS[k]["in"])}</a></td><td>{len(grp[k])} шт.</td><td>{span(grp[k])}</td></tr>' for n, k in enumerate(ks))
+    names = [CATS[k]["in"].lower() for k in ks]
+    body = (f'{cr}<h1>Запчасти для {E(m)}</h1><p class="cat-intro">Для {E(m)} есть {goods(len(its))}: {", ".join(names[:5])}{" и другое" if len(names) > 5 else ""}. Цены {span(its)} '
+            f'Магазин в Гомеле, отправляем по всей Беларуси.' + (f' Коды модели: {E(", ".join(codes[:8]))}.' if codes else "") + f'</p><table class="sp">{tab}</table>' +
+            "".join(f'<h2 id="g{n}">{E(CATS[k]["in"])} для {E(m)}</h2><div class="grid">{"".join(card(i) for i in sorted(grp[k], key=lambda i: (i["price"], i["title"])))}</div>' for n, k in enumerate(ks)))
+    l = [y for (bb, _), y in MODEL.items() if bb == b]
+    j = l.index(x)
+    near = "".join(f'<a href="{y["url"]}">{E(y["name"])}</a>' for y in l[max(0, j - 5):j + 6] if y is not x)
+    body += (f'<section class="faq"><h2>Вопросы о ремонте {E(m)}</h2>' + ask_price(m, its, {"display"}, "Сколько стоит экран на") + ask_price(m, its, {"battery"}, "Сколько стоит аккумулятор для") +
+             f'<details><summary>Поставите деталь?</summary><p>Да, в сервисе Kandix в Гомеле: {ADDR}. При заказе ремонта диагностика бесплатна. <a href="/ustanovka.html">Цены и порядок</a></p></details>'
+             f'<details><summary>Как получить заказ в другом городе?</summary><p>Отправим Европочтой: {PLACES}. Оплата при получении.</p></details>'
+             f'<details><summary>Как убедиться, что деталь подойдёт?</summary><p>{seo.WHERE[BRAND[b]]} Если сомневаетесь, пришлите код в Telegram или Viber, проверим.</p></details></section>'
+             f'<div class="chips"><b>Соседние модели:</b>{near}<a href="{CATS[(b,)]["url"]}">Все запчасти для {E(BRAND[b])}</a></div>')
+    first = [CATS[k]["in"].lower() for k in ks[:2]]
+    ld += LD({"@context": "https://schema.org", "@type": "ItemList", "name": f"Запчасти для {m}", "numberOfItems": len(its), "itemListElement": [
+        {"@type": "ListItem", "position": n, "url": f"{SITE}/p/{i['slug']}.html"} for n, i in enumerate(its, 1)]})
+    OUT[x["url"]] = layout(f"Запчасти для {m}: {', '.join(first)} — купить в Беларуси | Kandix", body,
+                           f"Запчасти для {m}: {goods(len(its))}, {', '.join(names[:4])}. Цены от {price(min(i['price'] for i in its))} р. Гомель, доставка по всей Беларуси, установка в сервисе.",
+                           x["url"], ld, next((i["ph"][0][0] for k in ks for i in grp[k] if i["ph"]), "/og-kandix.png"))
+cr, ld = crumbs((), ("Запчасти по моделям", "/modeli.html"))
+OUT["/modeli.html"] = layout("Запчасти для телефонов по моделям — Гомель, Беларусь | Kandix", f'{cr}<h1>Запчасти для телефонов по моделям</h1><p class="cat-intro">Выберите телефон, и увидите все детали для него: экран, аккумулятор, шлейфы, крышку, защитное стекло. '
+    f'Не знаете модель? <a href="/stati/kak-uznat-model-telefona.html">Как её узнать</a></p>' + "".join(f'<h2>{E(BRAND[b])}</h2>{allm(b).replace("<b>Запчасти по моделям:</b>", "").replace('"chips"', '"chips all"')}' for b in BRAND),
+    f"Запчасти для {len(MODEL)} моделей Xiaomi, Samsung, iPhone, Huawei, Honor, Realme, Tecno, Infinix. Гомель, доставка по всей Беларуси.", "/modeli.html", ld)
+
+
+# --- статьи
+def fill(t):
+    """{{c:путь}} — ссылка на категорию с ценой, {{u:адрес|текст}} — ссылка."""
+    def cat(x):
+        c = CATS[tuple(x[1].split("/"))]
+        return f'<a href="{c["url"]}">{E(c["full"])}</a> (от {price(min(i["price"] for i in tree[tuple(x[1].split("/"))]))} р.)'
+    return re.sub(r"\{\{u:([^|}]+)\|([^}]+)\}\}", r'<a href="\1">\2</a>', re.sub(r"\{\{c:([^}]+)\}\}", cat, t))
+
+
+for a in stati.ARTICLES:
+    u = f"/stati/{a['slug']}.html"
+    ch = [("Каталог", "/"), ("Статьи", "/stati.html"), (a["title"], u)]
+    rel = "".join(f'<li><a href="/stati/{o["slug"]}.html">{E(o["title"])}</a></li>' for o in stati.ARTICLES if o is not a and o["tag"] == a["tag"])
+    body = ('<div class="crumbs">' + "".join(f'<a href="{y}">{E(n)}</a> › ' for n, y in ch[:-1]) + f'<span>{E(a["title"])}</span></div><article class="seo"><h1>{E(a["title"])}</h1>{fill(a["body"])}'
+            f'<div class="note">{ico("tool", 28)}<div><b>Поможем подобрать деталь</b><p>Пришлите модель и фото в <a href="{TG}">Telegram</a> или <a href="{VIBER}">Viber</a>, или позвоните: <a href="tel:{TEL}">{PHONE}</a>. Магазин и сервис: {ADDR}. По Беларуси отправляем Европочтой.</p></div></div>' +
+            (f"<h2>Читайте также</h2><ul>{rel}</ul>" if rel else "") + "</article>")
+    OUT[u] = layout(f"{a['title']} | Kandix", body, a["desc"], u, LD({"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"], "datePublished": a["date"], "dateModified": a["date"],
+        "image": SITE + "/og-kandix.png", "mainEntityOfPage": SITE + u, "author": {"@type": "Organization", "name": "Kandix", "url": SITE + "/"}, "publisher": {"@type": "Organization", "name": "Kandix", "logo": {"@type": "ImageObject", "url": SITE + "/og-kandix.png"}}}) +
+        LD({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": n, "name": q, "item": SITE + y} for n, (q, y) in enumerate(ch, 1)]}), typ="article")
+cr, ld = crumbs((), ("Статьи", "/stati.html"))
+OUT["/stati.html"] = layout("Статьи о ремонте телефонов, ноутбуков и бытовой техники | Kandix", f'{cr}<h1>Статьи о ремонте и подборе запчастей</h1><div class="seo">' + "".join(
+    f"<h2>{t}</h2><ul>" + "".join(f'<li><a href="/stati/{a["slug"]}.html"><b>{E(a["title"])}</b></a><br>{E(a["desc"])}</li>' for a in stati.ARTICLES if a["tag"] == t) + "</ul>" for t in dict.fromkeys(a["tag"] for a in stati.ARTICLES)) + "</div>",
+    "Как подобрать экран, аккумулятор, матрицу или деталь для стиральной машины и что проверить до ремонта. Советы магазина и сервиса Kandix в Гомеле.", "/stati.html", ld)
 
 
 # --- служебные страницы
 def page(url, title, desc, body, robots="", crumb=True):
     cr, ld = crumbs((), (title, url)) if crumb else ("", "")
-    OUT[url] = layout(f"{title} | Kandix", f'{cr}<h1>{title}</h1><div class="hero">{body}</div>', desc, url, ld, robots=robots)
+    OUT[url] = layout(f"{PG_T.get(url, title)} | Kandix", f'{cr}<h1>{title}</h1><div class="hero">{body}</div>', desc, url, ld, robots=robots)
 
 
+PG_T = {"/delivery.html": "Доставка запчастей по Гомелю и всей Беларуси, оплата", "/garantiya.html": "Гарантия на запчасти для телефонов и ноутбуков", "/ustanovka.html": "Установка запчастей в Гомеле: цены и порядок",
+        "/o-magazine.html": "О магазине запчастей в Гомеле", "/contacts.html": "Контакты: магазин запчастей в Гомеле, адрес и часы работы", "/voprosy.html": "Вопросы о подборе и доставке запчастей"}
 NOIDX = '<meta name="robots" content="noindex,follow">'
 contact = f'<a href="tel:{TEL}">{PHONE}</a>, <a href="{TG}">Telegram</a>, <a href="{VIBER}">Viber</a>'
-page("/delivery.html", "Доставка и оплата", "Доставка запчастей по Гомелю 5 р., по Беларуси Европочтой, самовывоз на ул. Рогачёвской, 13. Оплата при получении.",
-     f"""<h2 class="hp">{pic("dostavka", 56)}Доставка</h2><p><b>По Гомелю</b> — курьером, 5 р.</p><p><b>По Беларуси</b> — Европочтой, по тарифам Европочты.</p><h2 class="hp">{pic("samovyvoz", 56)}Самовывоз</h2><p>{ADDR}, {HOURS}.</p>
+page("/delivery.html", "Доставка и оплата", "Доставка запчастей по всей Беларуси Европочтой: Минск, Брест, Витебск, Гродно, Могилёв. По Гомелю курьер 5 р., самовывоз. Оплата при получении.",
+     f"""<h2 class="hp">{pic("dostavka", 56)}Доставка</h2><p><b>По Гомелю</b> — курьером, 5 р.</p><p><b>По Беларуси</b> — Европочтой, по тарифам Европочты. Отправляем в {PLACES}, где есть отделение Европочты.</p><h2 class="hp">{pic("samovyvoz", 56)}Самовывоз</h2><p>{ADDR}, {HOURS}.</p>
 <p>Товары «под заказ» поставляются в Гомель; срок уточняйте: {contact}.</p><h2 class="hp">{pic("oplata", 56)}Оплата</h2><p>При получении на Европочте, курьеру или в магазине.</p>""")
 page("/garantiya.html", "Гарантия", "Гарантия на запчасти в магазине Kandix в Гомеле: дисплеи для телефонов 1 месяц, как обратиться.",
      f"""<h2 class="hp">{pic("garantiya", 56)}Дисплеи для телефонов</h2><p>Гарантия 1 месяц. Она действует и на уже установленный дисплей.</p>
@@ -602,7 +739,8 @@ OUT["/404.html"] = layout("Страница не найдена | Kandix", f'<h1
 OUT["/logo.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#12695e" fill-rule="evenodd" d="{MARK}"/></svg>'
 OUT["/favicon.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124"><rect x="-12" y="-12" width="124" height="124" rx="26" fill="#16222c"/><path fill="#1ea896" fill-rule="evenodd" d="{MARK}"/></svg>'
 OUT["/search.json"] = J([[i["slug"], i["title"], price(i["price"]), i["sku"], i["ph"][0][0].rsplit("/", 1)[1] if i["ph"] else ""] for i in items])
-OUT["/robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /cart.html\nDisallow: /izbrannoe.html\nSitemap: {SITE}/sitemap.xml\n"
+OUT["/robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /cart.html\nDisallow: /izbrannoe.html\n\nUser-agent: Yandex\nAllow: /\nDisallow: /tools/\nDisallow: /cart.html\nDisallow: /izbrannoe.html\nClean-param: model&color&type&min&max&sort&stock\n\nSitemap: {SITE}/sitemap.xml\n"
+OUT["/f3a91c5e7b2d4086a1c9e4d7528b60af.txt"] = "f3a91c5e7b2d4086a1c9e4d7528b60af"          # ключ IndexNow (.github/workflows/indexnow.yml)
 
 # --- sitemap: дата меняется только у изменившихся страниц
 old = {}

@@ -1,0 +1,34 @@
+# Сообщает Яндексу и Bing адреса страниц, которые изменились сегодня (по lastmod в sitemap)
+name: indexnow
+on:
+  push:
+    branches: [main]
+    paths: ["sitemap-*.xml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "sitemap*.xml", sparse-checkout-cone-mode: false}
+      - name: Подождать публикацию сайта
+        run: sleep 420
+      - run: |
+          python3 - <<'PY'
+          import glob, json, re, urllib.request
+          KEY, HOST = "f3a91c5e7b2d4086a1c9e4d7528b60af", "shop.kandix.by"
+          rows = [x for f in sorted(glob.glob("sitemap-*.xml")) for x in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)", open(f, encoding="utf-8").read())]
+          last = max(d for _, d in rows)
+          urls = [u for u, d in rows if d == last]
+          print(last, len(urls))
+          for api in ("https://yandex.com/indexnow", "https://www.bing.com/indexnow"):
+              for i in range(0, len(urls), 9000):
+                  body = json.dumps({"host": HOST, "key": KEY, "keyLocation": f"https://{HOST}/{KEY}.txt", "urlList": urls[i:i + 9000]}).encode()
+                  try:
+                      r = urllib.request.urlopen(urllib.request.Request(api, body, {"Content-Type": "application/json; charset=utf-8"}), timeout=60)
+                      print(api, r.status)
+                  except urllib.error.HTTPError as e:
+                      print(api, e.code, e.read()[:300])
+          PY

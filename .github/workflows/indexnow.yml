@@ -1,9 +1,9 @@
-# Сообщает Яндексу и Bing адреса страниц, которые изменились сегодня (по lastmod в sitemap)
+# Сообщает Яндексу и Bing адреса страниц, у которых в sitemap сменилась дата. При ручном запуске или правке этого файла — все адреса.
+# Фильтра paths нет намеренно: при тысячах изменённых файлов GitHub его не проверяет.
 name: indexnow
 on:
   push:
     branches: [main]
-    paths: ["sitemap-*.xml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,17 +12,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {sparse-checkout: "sitemap*.xml", sparse-checkout-cone-mode: false}
-      - name: Подождать публикацию сайта
-        run: sleep 420
-      - run: |
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: "sitemap*.xml"
+          sparse-checkout-cone-mode: false
+      - env:
+          EVENT: ${{ github.event_name }}
+        run: |
           python3 - <<'PY'
-          import glob, json, re, urllib.request
+          import glob, json, os, re, subprocess, sys, time, urllib.error, urllib.request
           KEY, HOST = "f3a91c5e7b2d4086a1c9e4d7528b60af", "shop.kandix.by"
-          rows = [x for f in sorted(glob.glob("sitemap-*.xml")) for x in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)", open(f, encoding="utf-8").read())]
-          last = max(d for _, d in rows)
-          urls = [u for u, d in rows if d == last]
-          print(last, len(urls))
+          git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout
+          rows = lambda t: set(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)", t))
+          every = os.environ["EVENT"] == "workflow_dispatch" or "indexnow.yml" in git("diff", "--name-only", "HEAD~1", "HEAD", "--", ".github")
+          urls = []
+          for f in sorted(glob.glob("sitemap-*.xml")):
+              urls += [u for u, _ in sorted(rows(open(f, encoding="utf-8").read()) - (set() if every else rows(git("show", "HEAD~1:" + f))))]
+          print(len(urls), flush=True)
+          if not urls: sys.exit()
+          time.sleep(420)                                # сайт публикуется несколько минут
           for api in ("https://yandex.com/indexnow", "https://www.bing.com/indexnow"):
               for i in range(0, len(urls), 9000):
                   body = json.dumps({"host": HOST, "key": KEY, "keyLocation": f"https://{HOST}/{KEY}.txt", "urlList": urls[i:i + 9000]}).encode()

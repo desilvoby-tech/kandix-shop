@@ -49,7 +49,7 @@ var S=[['айфон','iphone'],['самсунг','samsung'],['галакси','g
 ['дисплей','дисплей|модуль|тач'],['дисплеи','дисплей|модуль'],['экран','дисплей|модуль|матрица|тач'],['модуль','модуль|дисплей'],['тачскрин','тачскрин|сенсорное стекло|тач'],['сенсор','тачскрин|сенсорное стекло|тач'],['тач','тачскрин|сенсорное стекло|тач'],['камера','камера|камеры'],['динамик','динамик|звонок'],['разъем','разъем|гнездо|коннектор'],['гнездо','разъем|гнездо|коннектор'],['корпус','корпус|крышка'],['крышка','крышка|корпус'],['батаре','аккумулятор|батаре'],['акб','аккумулятор|акб'],['зарядк','блок питания|зарядн|сзу'],['стекло','стекл']];
 var norm=function(s){return s.toLowerCase().replace(/ё/g,'е')};
 function words(q){return norm(q).split(/\s+/).filter(Boolean).map(function(w){for(var k=0;k<S.length;k++)if(w===S[k][0]||(S[k][0].length>3&&w.indexOf(S[k][0])===0))return S[k][1].split('|').concat(w);return[w]})}
-function go(){var q=i.value.trim();if(q.length<2){r.innerHTML='';return}
+var full=0;function go(){var q=i.value.trim();if(q.length<2){r.innerHTML='';return}
 if(!d){if(!wait){wait=1;fetch('/search.json').then(function(x){return x.json()}).then(function(j){d=j.map(function(x){x.n=norm(x[1]+' '+x[3]);return x});go()}).catch(function(){wait=0;r.innerHTML='<p>Поиск не загрузился. Проверьте интернет и попробуйте ещё раз.</p>'})}return}
 var w=words(q),o=[];d.forEach(function(x){var s=norm(x[3])===norm(q)?100:0;
 for(var m=0;m<w.length;m++){var b=0;w[m].forEach(function(v){var p=x.n.indexOf(v);if(p<0)return;var L=p&&/[a-zа-я0-9]/.test(x.n[p-1]),R=/[a-zа-я0-9]/.test(x.n[p+v.length]||'');
@@ -57,10 +57,10 @@ for(var m=0;m<w.length;m++){var b=0;w[m].forEach(function(v){var p=x.n.indexOf(v
 if(L||R){var re=new RegExp('(^|[^a-zа-я0-9])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-zа-я0-9])');if(re.test(x.n)){L=R=false}}
 b=Math.max(b,!L&&!R?4:!L?2:1)});if(!b)return;s+=b}o.push([s,x])});
 o.sort(function(a,b){return b[0]-a[0]||a[1][1].length-b[1][1].length});
-r.innerHTML=o.slice(0,40).map(function(y){var x=y[1];return'<a href="/p/'+x[0]+'.html"><img loading="lazy" src="'+pic(x[0],x[4])+'" alt=""><span>'+esc(x[1])+'</span><b>'+x[2]+' р.</b></a>'}).join('')||
+r.innerHTML=(full&&o.length?'<p class="fnd">Найдено: '+o.length+'</p>':'')+o.slice(0,full?150:40).map(function(y){var x=y[1];return'<a href="/p/'+x[0]+'.html"><img loading="lazy" src="'+pic(x[0],x[4])+'" alt=""><span>'+esc(x[1])+'</span><b>'+x[2]+' р.</b></a>'}).join('')||
 '<p>Ничего не нашли. Проверьте модель или <a style="display:inline;padding:0;border:0;color:var(--b)" href="'+TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+q)+'">напишите нам в Telegram</a>, подберём.</p>'}
 var t;i.addEventListener('input',function(){clearTimeout(t);t=setTimeout(go,120)});i.addEventListener('focus',function(){if(i.value&&!r.innerHTML)go()});
-i.addEventListener('keydown',function(e){if(e.key==='Escape'){r.innerHTML=''}if(e.key==='Enter'){var a=r.querySelector('a');if(a)location.href=a.href}});
+i.addEventListener('keydown',function(e){if(e.key==='Escape'){r.innerHTML=''}if(e.key==='Enter'){e.preventDefault();full=1;go();full=0}});
 document.addEventListener('click',function(e){if(!e.target.closest('.srch'))r.innerHTML=''})})();
 
 /* фильтры категории: данные грузятся только когда понадобились */

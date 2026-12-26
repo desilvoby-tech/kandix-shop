@@ -125,3 +125,5 @@ a[href="/c/melkaya_kukhonnaya_tekhnika/"]{--photo:url("/categories/parts-2.png")
 .chips.model-grid a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 8px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;color:#142c40;font-weight:600;border-radius:14px}
 .chips.model-grid img{display:block;width:100%;height:128px;object-fit:contain}
 @media(max-width:540px){.chips.model-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips.model-grid img{height:104px}}
+
+#res .fnd{margin:0;padding:8px 12px;font-size:14px;color:#5b6b78;border-bottom:1px solid #eef1f4;position:sticky;top:0;background:#fff}

@@ -840,6 +840,15 @@ for f in glob.glob(ROOT + "/sitemap*.xml"):
 loc = lambda k: SITE + re.sub(r"index\.html$", "", k)
 norm = lambda s: re.sub(r"\?v=\w+", "", s)
 changed, maps = 0, {"products": [], "categories": [], "pages": []}
+model_images = json.loads(rd(f"{HERE}/model-images.json"))
+def model_card(match):
+    src = model_images.get(match[2], "/kandix-no-photo.png")
+    return match[1] + f'<img src="{E(src)}" width="128" height="128" loading="lazy" decoding="async" alt="">'
+for page in ("/index.html", "/modeli.html", "/"):
+    if page in OUT:
+        cards = re.sub(r'class="(chips(?: all)?)"(?=>(?:<b>[^<]+</b>)?<a href="/modeli/)', r'class="\1 model-grid"', OUT[page])
+        OUT[page] = re.sub(r'(<a href="/modeli/([^"]+)\.html">)', model_card, cards)
+
 for k, v in OUT.items():
     f = ROOT + k
     before = rd(f) if os.path.exists(f) else None

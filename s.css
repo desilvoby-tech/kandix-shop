@@ -119,3 +119,9 @@ a[href="/c/mikrovolnovki/"]{--photo:url("/categories/parts-2.png");--at:33.33333
 a[href="/c/kukhonnye_kombayny/"]{--photo:url("/categories/parts-2.png");--at:66.66666666666667% 66.66666666666667%}
 a[href="/c/khlebopechki/"]{--photo:url("/categories/parts-2.png");--at:100% 66.66666666666667%}
 a[href="/c/melkaya_kukhonnaya_tekhnika/"]{--photo:url("/categories/parts-2.png");--at:0% 100%}
+
+.chips.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:12px;align-items:stretch;overflow:visible;margin:16px 0 28px}
+.chips.model-grid b{grid-column:1/-1;white-space:normal}
+.chips.model-grid a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 8px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;color:#142c40;font-weight:600;border-radius:14px}
+.chips.model-grid img{display:block;width:100%;height:128px;object-fit:contain}
+@media(max-width:540px){.chips.model-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips.model-grid img{height:104px}}

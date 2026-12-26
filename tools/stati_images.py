@@ -26,8 +26,10 @@ for a in stati.ARTICLES:
     for y in range(450):
         k = y / 450; d.line([(0, y), (800, y)], fill=(int(236 - 18 * k), int(243 - 14 * k), int(250 - 8 * k)))
     im.paste(ic, (220, 45), full); im.save(f'stati/img/{a["slug"]}.webp', quality=86)
+def cover_ext(a):
+    return 'jpg' if os.path.isfile('stati/img/' + a['slug'] + '.jpg') else 'webp'
 def card(a, tag=True):
-    return (f'<a class="acard" href="/stati/{a["slug"]}.html"><img src="/stati/img/{a["slug"]}.webp" width="800" height="450" loading="lazy" alt="{E(a["title"])}">'
+    return (f'<a class="acard" href="/stati/{a["slug"]}.html"><img src="/stati/img/{a["slug"]}.{cover_ext(a)}" width="800" height="450" loading="lazy" alt="{E(a["title"])}">'
             + (f'<span class="tg">{E(a["tag"])}</span>' if tag else '') + f'<b>{E(a["title"])}</b><span>{E(a["desc"])}</span></a>')
 def rw(path, fn):
     t = open(path, encoding='utf-8').read(); n = fn(t)
@@ -36,8 +38,8 @@ def addcss(t): return t if 'id="art-css"' in t else t.replace('</head>', CSS + '
 for a in stati.ARTICLES:
     def fa(t, a=a):
         t = addcss(t)
-        if 'class="cover"' not in t: t = re.sub(r'(<article class="seo"><h1>.*?</h1>)', lambda m: m.group(1) + f'<img class="cover" src="/stati/img/{a["slug"]}.webp" width="800" height="450" alt="{E(a["title"])}">', t, count=1)
-        return t.replace('<meta property="og:image" content="https://shop.kandix.by/og-kandix.png">', f'<meta property="og:image" content="https://shop.kandix.by/stati/img/{a["slug"]}.webp">')
+        if 'class="cover"' not in t: t = re.sub(r'(<article class="seo"><h1>.*?</h1>)', lambda m: m.group(1) + f'<img class="cover" src="/stati/img/{a["slug"]}.{cover_ext(a)}" width="800" height="450" alt="{E(a["title"])}">', t, count=1)
+        return t.replace('<meta property="og:image" content="https://shop.kandix.by/og-kandix.png">', f'<meta property="og:image" content="https://shop.kandix.by/stati/img/{a["slug"]}.{cover_ext(a)}">')
     rw(f'stati/{a["slug"]}.html', fa)
 def fl(t):
     t = addcss(t)

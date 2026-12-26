@@ -23,10 +23,10 @@ def fam(t):
         if re.search(r, t): return k
     return 'box'
 S = 2
-def draw(title, label):
+def draw(title, label, fam_override=None, icon_only=False):
     W = 600 * S
     im = Image.new('RGB', (W, W), '#eef3f8'); d = ImageDraw.Draw(im)
-    f = fam(title); c = COL[f]; cx, cy = 300 * S, 230 * S
+    f = fam_override or fam(title); c = COL[f]; cx, cy = 300 * S, 230 * S
     def rr(a, b, w, h, r, fill=c): d.rounded_rectangle([cx + a * S, cy + b * S, cx + (a + w) * S, cy + (b + h) * S], r * S, fill=fill)
     def ci(a, b, r, fill=c): d.ellipse([cx + (a - r) * S, cy + (b - r) * S, cx + (a + r) * S, cy + (b + r) * S], fill=fill)
     def ln(pts, w, fill=c): d.line([(cx + x * S, cy + y * S) for x, y in pts], fill=fill, width=w * S, joint='curve')
@@ -63,6 +63,7 @@ def draw(title, label):
         for i in range(4): d.rectangle([cx + (-100 + i * 56) * S, cy - 30 * S, cx + (-60 + i * 56) * S, cy + 10 * S], fill='#14222c')
         for i in range(-120, 120, 14): d.rectangle([cx + i * S, cy + 50 * S, cx + (i + 8) * S, cy + 68 * S], fill='#e8c46a')
     else: rr(-100, -70, 200, 140, 10); d.rectangle([cx - 100 * S, cy - 20 * S, cx + 100 * S, cy - 10 * S], fill='#fff')
+    if icon_only: return im.resize((600, 600), Image.LANCZOS)
     F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 28 * S)
     s = re.sub(r'\(.*?\)', '', title); s = re.sub(r'\s+', ' ', s).strip()
     lines, l = [], ''
@@ -109,4 +110,4 @@ def main():
         if x[0] in miss: x[4] = '1.jpg'
     open('search.json', 'w', encoding='utf-8').write(json.dumps(s, ensure_ascii=False, separators=(',', ':')))
     print('товаров', len(miss), 'файлов изменено', n)
-main()
+if __name__ == '__main__': main()

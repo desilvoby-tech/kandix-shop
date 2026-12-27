@@ -127,3 +127,8 @@ a[href="/c/melkaya_kukhonnaya_tekhnika/"]{--photo:url("/categories/parts-2.png")
 @media(max-width:540px){.chips.model-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips.model-grid img{height:104px}}
 
 #res .fnd{margin:0;padding:8px 12px;font-size:14px;color:#5b6b78;border-bottom:1px solid #eef1f4;position:sticky;top:0;background:#fff}
+
+form.order .agree{display:flex;gap:10px;align-items:flex-start;color:var(--t)}form.order .agree input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--b)}
+.ckc{position:fixed;left:12px;bottom:12px;width:440px;max-width:calc(100% - 24px);z-index:9999;background:#fff;color:var(--t);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:12px;font-size:13px;line-height:1.35}
+.ckc p{margin:0 0 8px}.ckc div{display:flex;gap:8px}.ckc button{flex:1;min-height:38px;border-radius:8px;border:1px solid var(--b);background:var(--b);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+@media(max-width:600px){.ckc{left:0;bottom:0;width:100%;max-width:100%;border-radius:12px 12px 0 0;border-width:1px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}

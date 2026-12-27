@@ -17,6 +17,7 @@ SITE = "https://shop.kandix.by"
 PHONE, TEL = "+375 (29) 321-33-33", "+375293213333"
 ADDR, HOURS = "г. Гомель, ул. Рогачёвская, 13", "Пн–Пт 10:00–18:30, Сб–Вс 10:00–16:00"
 MAIL = "info@kandix.com"
+OWNER = "ИП Купцов Д. И., УНП 491544930"      # как в реквизитах на kepler.by
 DELIVERY = 5                      # курьер по Гомелю, р.
 TG, VIBER = f"https://t.me/{TEL}", "viber://chat?number=%2B375293213333"
 PER_PAGE = 48
@@ -146,6 +147,7 @@ COLORS = [("Чёрный", r"ч[её]рн|\bblack"), ("Белый", r"\bбел(�
 
 LABELS = json.load(open(HERE + "/labels.json")) if os.path.exists(HERE + "/labels.json") else {}   # метки поставщика (tools/labels.py)
 WARRANTY = json.load(open(HERE + "/warranty.json")) if os.path.exists(HERE + "/warranty.json") else {}   # срок гарантии поставщика
+MOVED = json.load(open(HERE + "/moved.json"))   # товары, чей адрес называл чужую модель: старый адрес → новый (со старого стоит переадресация)
 RTM = json.load(open(HERE + "/rtm.json", encoding="utf-8")) if os.path.exists(HERE + "/rtm.json") else {"cats": {}, "items": []}   # запчасти для бытовой техники (tools/rtm_import.py)
 STUBS = {"31effe9d863e368f5d2cef81002d9c87"}         # картинка-заглушка «нет фото», лежит у части товаров вместо снимка
 
@@ -178,6 +180,7 @@ def load():
                               specs=[tuple(x) for x in r["specs"]], models=[(b, b) for b in r["brands"]])
     for f in sorted(set(glob.glob(ROOT + "/p/*.html")) | {f"{ROOT}/p/{x}.html" for x in own}):
         slug = os.path.basename(f)[:-5]
+        if slug in MOVED: continue
         if slug in own:
             finish(own[slug], slug); items.append(own[slug]); continue
         s = rd(f)
@@ -294,8 +297,8 @@ def layout(title, body, desc, canon, head="", image="/og-kandix.png", typ="websi
 <a class="ic" href="/izbrannoe.html" aria-label="Избранное">{ico("heart")}<b id="favn" hidden></b></a><a class="ic" href="/cart.html" aria-label="Корзина">{ico("cart")}<b id="cartn" hidden></b></a><a id="cartsum" href="/cart.html" tabindex="-1" hidden></a></div></header>
 <div class="srch"><input id="q" type="search" aria-label="Поиск по каталогу" placeholder="Модель, деталь или артикул" autocomplete="off"><div id="res"></div></div>
 <main>{body}</main>
-<footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("/hity.html", "Хиты продаж"), ("/novinki.html", "Новинки"), ("/modeli.html", "Запчасти по моделям"), ("/stati.html", "Статьи"), ("https://kandix.by/", "Ремонт техники")])}</div>
-<b>Kandix</b> — {ADDR}. Тел. <a href="tel:{TEL}">{PHONE}</a>, <a href="mailto:{MAIL}">{MAIL}</a>. {HOURS}.<br>
+<footer><div class="in"><div class="fl">{"".join(f'<a href="{u}">{n}</a>' for u, n in [("/", "Каталог")] + MENU + [("/voprosy.html", "Вопросы и ответы"), ("/brendy.html", "Бренды"), ("/hity.html", "Хиты продаж"), ("/novinki.html", "Новинки"), ("/modeli.html", "Запчасти по моделям"), ("/stati.html", "Статьи"), ("/politika.html", "Персональные данные и cookie"), ("https://kandix.by/", "Ремонт техники")])}</div>
+<b>Kandix</b> — {ADDR}. {OWNER}. Тел. <a href="tel:{TEL}">{PHONE}</a>, <a href="mailto:{MAIL}">{MAIL}</a>. {HOURS}.<br>
 Цены указаны в белорусских рублях. Наличие и сроки поставки уточняйте по телефону. Информация на сайте не является публичной офертой.</div></footer>
 <button id="chatbtn" type="button" aria-label="Открыть чат">{ico("chat", 28)}</button>
 <script src="/search.js?v={VER}" defer></script></body></html>"""
@@ -358,7 +361,7 @@ natural = lambda s: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\
 
 def human(t, kind):
     """Название так, как деталь ищут: «Дисплей», а не «Модуль», «Аккумулятор BN5D», а не «BN5D АКБ»."""
-    if kind == "display": t = re.sub(r"^Модуль\b( для)?", "Дисплей для", t)
+    if kind == "display" or t.startswith("Модуль для "): t = re.sub(r"^Модуль\b( для)?", "Дисплей для", t)
     if kind == "battery":
         w = r"(?:аккумуляторная батарея|аккумулятор|аккум\.?|акб)"
         t = re.sub(rf"^((?:[A-Z0-9][\w./-]*\s)+?){w}(?=\s)", lambda m: "Аккумулятор " + m[1].strip(), t, flags=re.I) if re.match(r"[A-Z0-9]", t) else re.sub(rf"^{w}(?=\s)", "Аккумулятор", t, flags=re.I)
@@ -385,6 +388,7 @@ for p, its in tree.items():
     h1 = re.sub(r" в Гомеле( и по Беларуси)?$", "", U(re.search(r"<h1>(.*?)</h1>", rd(f))[1])) if os.path.exists(f) else p[-1].replace("_", " ").capitalize()
     kind, full, inn, sub = cat_info(p, h1)
     CATS[p] = dict(kind=kind, full=full, sub=sub, url="/c/" + "/".join(p) + "/", n=len(its), **{"in": inn})
+for it in items: it["title"] = human(it["title"], CATS[it["path"]]["kind"])   # одно и то же название в карточках, поиске, корзине и на странице
 kids = collections.defaultdict(list)
 for p in sorted(tree, key=lambda k: -len(tree[k])):
     if len(p) > 1: kids[p[:-1]].append(p)
@@ -392,7 +396,7 @@ for p in sorted(tree, key=lambda k: -len(tree[k])):
 theme = {n: rd(f"{HERE}/theme/{n}") for n in ("s.css", "search.js")}
 menu = [[g[1], [[CATS[(c,)]["in"], CATS[(c,)]["url"]] for c in g[4].split() if (c,) in CATS]] for g in GROUPS[1:] + GROUPS[:1]]
 menu = [g for g in menu if g[1]]
-theme["search.js"] = theme["search.js"].replace("__MENU__", J(menu)).replace("__INFO__", J(MENU + [("https://kandix.by/", "Ремонт техники")]))
+theme["search.js"] = theme["search.js"].replace("__MENU__", J(menu)).replace("__MOVED__", J(MOVED)).replace("__INFO__", J(MENU + [("https://kandix.by/", "Ремонт техники")]))
 VER = hashlib.md5("".join(theme.values()).encode()).hexdigest()[:8]
 OUT.update({"/" + k: v for k, v in theme.items()})
 
@@ -813,15 +817,31 @@ br = "".join(f"<h2>{E(CATS[(t,)]['full'])}</h2><div class='chips'>" + "".join(f'
 br += "".join(f"<h2>{E(CATS[(t,)]['full'])}</h2><div class='chips'>" + "".join(f'<a href="{CATS[k]["url"]}">{E(CATS[k]["in"])}</a>' for k in kids[(t,)]) + "</div>"
               for t in ("akkumulyatory_noutbukov", "klaviatury_noutbukov", "kulery_ventilyatory_noutbukov", "bloki_pitaniya_noutbukov") if (t,) in CATS)
 page("/brendy.html", "Бренды", "Запчасти по брендам: Xiaomi, Samsung, iPhone, Huawei, Honor, Realme, Asus, Acer, HP, Lenovo и другие.", br)
+page("/politika.html", "Персональные данные и cookie", "Какие данные собирает магазин Kandix при заказе, зачем они нужны, кому передаются и как отозвать согласие.",
+     f"""<p>Здесь описано, какие данные собирает сайт shop.kandix.by, зачем и что вы можете с этим сделать. Действует с 28.12.2026.</p>
+<h2>Кто отвечает за данные</h2><p>Оператор: {OWNER}, 246022, {ADDR}, оф. 2. Телефон <a href="tel:{TEL}">{PHONE}</a>, почта <a href="mailto:{MAIL}">{MAIL}</a>. Данные обрабатываем по Закону Республики Беларусь от 7 мая 2021 г. № 99-З «О защите персональных данных».</p>
+<h2>Заказ на сайте</h2><p><b>Какие данные:</b> имя, телефон, адрес или отделение Европочты, комментарий и состав заказа.</p><p><b>Зачем:</b> подтвердить наличие, передать заказ, выполнить гарантийные обязательства. Рекламу по этим данным не рассылаем.</p>
+<p><b>Основание:</b> ваше согласие, которое вы даёте отметкой в форме заказа, и сам заказ. Без имени и телефона оформить заказ на сайте нельзя, но можно позвонить или прийти в магазин.</p>
+<p><b>Что делаем с данными:</b> собираем, записываем, храним, уточняем, используем, передаём тем, кто указан ниже, и удаляем. Заказ попадает в нашу программу учёта, его видят сотрудники магазина и сервиса.</p>
+<p><b>Сколько храним:</b> согласие действует до выполнения заказа и окончания гарантии или до его отзыва. Документы о продаже храним столько, сколько требует закон.</p>
+<h2>Кому передаём</h2><ul><li>Европочте или курьеру — имя, телефон и адрес, если вы выбрали доставку.</li><li>Telegram, Viber или почтовому сервису, если вы сами отправляете заказ или пишете нам через них. Дальше действуют правила этих сервисов.</li><li>Государственным органам — только в случаях, предусмотренных законом.</li></ul>
+<h2>Чат на сайте</h2><p>Чат открывается, только если вы нажали на его кнопку. Сообщения получают наши сотрудники и бот; часть ответов готовит сервис искусственного интеллекта, его серверы находятся за границей. Не пишите в чат паспортные данные, пароли и номера карт.</p>
+<h2>Cookie и статистика</h2><p>Корзина, избранное и ваш выбор по cookie хранятся в памяти вашего браузера. Без них сайт не запомнит товары.</p>
+<p>Яндекс Метрика включается только после кнопки «Принять». Она использует cookie, получает IP-адрес и сведения о браузере, записывает посещённые страницы, клики и движения по странице. Мы видим, откуда приходят покупатели и что на сайте неудобно. Поля с именем, телефоном, адресом и комментарием исключены из записи. Данные обрабатывает компания «Яндекс».</p>
+<div class="buy"><button class="btn alt" type="button" id="ckreset">Изменить выбор по cookie</button></div>
+<p>Сайт размещён на GitHub Pages (США). Этот хостинг, как любой другой, получает IP-адрес посетителя при загрузке страниц.</p>
+<h2>Ваши права</h2><ul><li>Отозвать согласие в любой момент, без объяснения причин.</li><li>Узнать, какие ваши данные у нас есть и кому мы их передавали.</li><li>Исправить неточные данные.</li><li>Потребовать прекратить обработку и удалить данные, если для неё нет других законных оснований.</li><li>Пожаловаться в Национальный центр защиты персональных данных Республики Беларусь.</li></ul>
+<p>Для этого напишите на <a href="mailto:{MAIL}">{MAIL}</a> или принесите заявление в магазин: {ADDR}. Укажите имя, телефон из заказа и суть просьбы. Сведения о ваших данных предоставим за 5 рабочих дней, остальные просьбы выполним за 15 дней. После отзыва согласия мы не сможем завершить заказ, который ещё не выдан.</p>""")
 page("/izbrannoe.html", "Избранное", "Избранные товары", '<div id="favs"></div>', NOIDX)
 way = "".join(f'<label class="way"><input type="radio" name="o_way" value="{v}" data-p="{p}"{" checked" if k == 0 else ""}><span><b>{n}</b>{t}</span></label>' for k, (v, p, n, t) in enumerate([
     ("Самовывоз: Гомель, ул. Рогачёвская, 13", 0, "Самовывоз", "Бесплатно. " + HOURS), ("Курьер по Гомелю", DELIVERY, "Курьер по Гомелю", f"{DELIVERY} р."),
     ("Европочта по Беларуси", 0, "Европочта", "По Беларуси, оплата при получении"), ("Установка в сервисе", 0, "Установка в сервисе", "Привезёте устройство, поставим деталь")]))
 OUT["/cart.html"] = layout("Корзина | Kandix", f"""{crumbs((), ("Корзина", "/cart.html"))[0]}<h1>Корзина</h1><div class="cartg"><div><div id="cart"></div>
 <div id="ordbox" class="hero" hidden><h2 id="oform">Оформление заказа</h2><form class="order" id="ord"><fieldset><legend>Как получить</legend>{way}</fieldset>
-<label id="adr" hidden><span id="adrt">Адрес</span><input id="o_city" autocomplete="street-address"></label>
-<label>Имя<input id="o_name" autocomplete="name" required></label><label>Телефон<input id="o_phone" type="tel" autocomplete="tel" placeholder="+375 29 123-45-67" required></label>
-<label>Комментарий<textarea id="o_note" placeholder="Модель устройства, пожелания"></textarea></label><input id="o_web" name="website" tabindex="-1" autocomplete="off" hidden>
+<label id="adr" hidden><span id="adrt">Адрес</span><input class="ym-disable-keys" id="o_city" autocomplete="street-address"></label>
+<label>Имя<input class="ym-disable-keys" id="o_name" autocomplete="name" required></label><label>Телефон<input class="ym-disable-keys" id="o_phone" type="tel" autocomplete="tel" placeholder="+375 29 123-45-67" required></label>
+<label>Комментарий<textarea class="ym-disable-keys" id="o_note" placeholder="Модель устройства, пожелания"></textarea></label><input id="o_web" name="website" tabindex="-1" autocomplete="off" hidden>
+<label class="agree"><input type="checkbox" id="o_ok" required><span>Даю согласие на обработку имени, телефона и адреса для выполнения заказа. <a href="/politika.html" target="_blank">Как мы обращаемся с данными</a></span></label>
 <div class="buy"><button class="btn" id="o_send" type="submit" value="crm" hidden>Отправить заказ</button><button class="btn alt" type="submit" value="tg">Отправить в Telegram</button><button class="btn alt" type="submit" value="vb">В Viber</button><button class="btn alt" type="submit" value="ml">Письмом</button></div></form>
 <p id="ordmsg" role="status">Для Telegram, Viber и почты: откроется чат с готовым текстом заказа, останется нажать «Отправить». Или позвоните: <a href="tel:{TEL}">{PHONE}</a>.</p></div></div>
 <aside id="sum" class="hero" hidden><h2>Ваш заказ</h2><dl><dt>Товары, <span id="s_n"></span></dt><dd id="s_sum"></dd><dt>Доставка</dt><dd id="s_ship"></dd><dt class="all">Итого</dt><dd class="all" id="s_all"></dd></dl><a class="btn" href="#oform">Оформить заказ</a><p class="mut">Оплата при получении или в магазине. Наличие подтвердим по телефону.</p></aside></div>""", "Корзина", "/cart.html", robots=NOIDX)
@@ -832,6 +852,10 @@ OUT["/favicon.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12
 OUT["/search.json"] = J([[i["slug"], i["title"], price(i["price"]), i["sku"], i["ph"][0][0].rsplit("/", 1)[1] if i["ph"] else ""] for i in items])
 OUT["/robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /cart.html\nDisallow: /izbrannoe.html\n\nUser-agent: Yandex\nAllow: /\nDisallow: /tools/\nDisallow: /cart.html\nDisallow: /izbrannoe.html\nClean-param: model&color&type&min&max&sort&stock\n\nSitemap: {SITE}/sitemap.xml\n"
 OUT["/f3a91c5e7b2d4086a1c9e4d7528b60af.txt"] = "f3a91c5e7b2d4086a1c9e4d7528b60af"          # ключ IndexNow (.github/workflows/indexnow.yml)
+
+for a, b in MOVED.items():
+    u = f"{SITE}/p/{b}.html"
+    OUT[f"/p/{a}.html"] = f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Товар переехал | Kandix</title><link rel="canonical" href="{u}"><meta http-equiv="refresh" content="0;url={u}"></head><body><a href="{u}">Страница товара</a></body></html>'
 
 # --- sitemap: дата меняется только у изменившихся страниц
 old = {}
@@ -854,7 +878,7 @@ for k, v in OUT.items():
     before = rd(f) if os.path.exists(f) else None
     diff = before is None or norm(before) != norm(v)
     changed += diff
-    if k.endswith(".html") and k not in ("/404.html", "/cart.html", "/izbrannoe.html"):
+    if k.endswith(".html") and k not in ("/404.html", "/cart.html", "/izbrannoe.html") and k[3:-5] not in MOVED:
         g = "products" if k.startswith("/p/") else "categories" if k.startswith("/c/") else "pages"
         maps[g].append(f"<url><loc>{loc(k)}</loc><lastmod>{TODAY if diff else old.get(loc(k), TODAY)}</lastmod></url>")
     if before != v:

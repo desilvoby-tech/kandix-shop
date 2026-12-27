@@ -1,5 +1,8 @@
 /* Исходник: tools/theme/search.js. Меню подставляет tools/upgrade.py */
 (function(){'use strict';
+/* цели Метрики (order, call, telegram): считаются только у тех, кто принял cookie */
+var goal=function(n){try{if(window.__ymOn)window.ym(115299907,'reachGoal',n)}catch(e){}};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(h.indexOf('tel:')===0)goal('call');else if(h.indexOf('https://t.me/')===0)goal('telegram')});
 var $=function(i){return document.getElementById(i)},TG='https://t.me/+375293213333',VB='viber://chat?number=%2B375293213333',MAIL='info@kandix.com';
 var MENU=__MENU__,INFO=__INFO__;
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -117,24 +120,24 @@ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)r
 document.addEventListener('kx-cart',function(){if(cart.get().length!==el.querySelectorAll('.ci').length)draw();else sums()});
 $('ord').addEventListener('change',function(e){if(e.target.name==='o_way')sums()});
 /* цены могли измениться с тех пор, как товар положили в корзину */
-if(cart.get().length)fetch('/search.json').then(function(r){return r.json()}).then(function(j){var m={},ch=0,gone=[];j.forEach(function(x){m[x[0]]=x});var c=cart.get().filter(function(x){var n=m[x.id];if(!n){gone.push(x.t);return false}if(n[2]!==x.p){x.p=n[2];ch++}x.t=n[1];x.a=n[3];return true});
-if(ch||gone.length){warn=(ch?'Цены обновились с прошлого раза. ':'')+(gone.length?'Нет в продаже: '+esc(gone.join('; ')):'');cart.set(c);draw()}}).catch(function(){});
+if(cart.get().length)fetch('/search.json').then(function(r){return r.json()}).then(function(j){var m={},ch=0,gone=[];j.forEach(function(x){m[x[0]]=x});var mvd=0,MV=__MOVED__,c=cart.get().filter(function(x){if(MV[x.id]){x.id=MV[x.id];mvd=1}var n=m[x.id];if(!n){gone.push(x.t);return false}if(n[2]!==x.p){x.p=n[2];ch++}x.t=n[1];x.a=n[3];return true});
+if(ch||gone.length){warn=(ch?'Цены обновились с прошлого раза. ':'')+(gone.length?'Нет в продаже: '+esc(gone.join('; ')):'');cart.set(c);draw()}else if(mvd){cart.set(c);draw()}}).catch(function(){});
 /* приём заказов в CRM: кнопка появляется сама, когда сервер отвечает; иначе остаются мессенджеры */
 var API='https://crm.kepler.by/api/public/shop-order',btn=$('o_send');
 fetch(API).then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.ok)btn.hidden=false}).catch(function(){});
 function send(msg){btn.disabled=true;btn.textContent='Отправляем…';var v=function(i){return $(i).value.trim()};
-fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('o_name'),phone:v('o_phone'),way:way()+(ship()?', доставка '+money(ship()):''),address:v('o_city'),note:v('o_note'),website:$('o_web').value,items:cart.get().map(function(x){return{id:x.id,t:x.t,a:x.a,p:x.p,q:x.q}})})})
-.then(function(r){return r.json()}).then(function(j){if(!j.ok)throw j;last=null;cart.set([]);draw();el.innerHTML='<div class="hero"><h2>Заказ принят</h2><p>Номер заявки: <b>'+esc(j.n)+'</b>. Перезвоним, чтобы подтвердить наличие и получение.</p><div class="buy"><a class="btn" href="/">Вернуться в каталог</a></div></div>'})
+fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('o_name'),phone:v('o_phone'),way:way()+(ship()?', доставка '+money(ship()):''),address:v('o_city'),note:(v('o_note')+'\n[Согласие на обработку данных: да]').trim(),website:$('o_web').value,items:cart.get().map(function(x){return{id:x.id,t:x.t,a:x.a,p:x.p,q:x.q}})})})
+.then(function(r){return r.json()}).then(function(j){if(!j.ok)throw j;goal('order');last=null;cart.set([]);draw();el.innerHTML='<div class="hero"><h2>Заказ принят</h2><p>Номер заявки: <b>'+esc(j.n)+'</b>. Перезвоним, чтобы подтвердить наличие и получение.</p><div class="buy"><a class="btn" href="/">Вернуться в каталог</a></div></div>'})
 .catch(function(j){msg.innerHTML=j&&j.reason==='phone'?'Проверьте номер телефона: нужен полный, например +375 29 123-45-67.':'Заказ не отправился. Отправьте его в Telegram или Viber кнопкой выше либо позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.'}).then(function(){btn.disabled=false;btn.textContent='Отправить заказ'})}
 $('ord').addEventListener('submit',function(e){e.preventDefault();var v=function(i){return $(i).value.trim()},how=(e.submitter&&e.submitter.value)||'tg';if(how==='crm'&&!btn.hidden)return send($('ordmsg'));if(how==='crm')how='tg';
 var L=cart.get().map(function(x,n){return(n+1)+'. '+x.t+(x.a?' (арт. '+x.a+')':'')+' — '+x.q+' шт × '+x.p+' р.'});
 var b='Заказ с shop.kandix.by\n\n'+L.join('\n')+'\n\nТовары: '+money(total())+(ship()?'\nДоставка: '+money(ship()):'')+'\nИтого: '+money(total()+ship())+'\n\nИмя: '+v('o_name')+'\nТелефон: '+v('o_phone')+'\nПолучение: '+way()+(v('o_city')?'\nАдрес: '+v('o_city'):'')+(v('o_note')?'\nКомментарий: '+v('o_note'):'');
 var t=encodeURIComponent(b),long=t.length>6000,msg=$('ordmsg');
-var go=function(){location.href=how==='ml'?'mailto:'+MAIL+'?subject='+encodeURIComponent('Заказ запчастей — '+v('o_name'))+'&body='+t:how==='vb'?VB+(long?'':'&draft='+t):TG+(long?'':'?text='+t)};
+var go=function(){if(how==='tg')goal('telegram');location.href=how==='ml'?'mailto:'+MAIL+'?subject='+encodeURIComponent('Заказ запчастей — '+v('o_name'))+'&body='+t:how==='vb'?VB+(long?'':'&draft='+t):TG+(long?'':'?text='+t)};
 var note=function(ok){msg.innerHTML=(ok?'Текст заказа скопирован. Если в чате пусто, вставьте его и нажмите «Отправить».':'Нажмите «Отправить» в открывшемся чате.')+' Не открылось? Позвоните: <a href="tel:+375293213333">+375 (29) 321-33-33</a>.'};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b).then(function(){note(true);go()},function(){note(false);go()});else{note(false);go()}});
 draw()})();
-(function(){var f=$('ask');if(f)f.addEventListener('submit',function(e){e.preventDefault();location.href=TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+$('a_d').value+'. Устройство: '+$('a_m').value)})})();
+(function(){var f=$('ask');if(f)f.addEventListener('submit',function(e){e.preventDefault();goal('telegram');location.href=TG+'?text='+encodeURIComponent('Здравствуйте! Ищу деталь: '+$('a_d').value+'. Устройство: '+$('a_m').value)})})();
 badges();drawFav();marks()})();
 /* чат — тот же, что на kandix: окно с kepler.by; кнопка звонка появляется вместе с чатом */
 (function(){var b=document.getElementById('chatbtn');if(!b)return;var f,O='https://kepler.by';
@@ -150,9 +153,9 @@ function load(){if(window.__ymOn)return;window.__ymOn=1;
 window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)};window.ym.l=1*new Date();
 var s=document.createElement('script');s.async=true;s.src='https://mc.yandex.ru/metrika/tag.js?id='+ID;document.head.appendChild(s);
 window.ym(ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true})}
+var rs=document.getElementById('ckreset');if(rs)rs.addEventListener('click',function(){try{localStorage.removeItem(K)}catch(e){}location.reload()});
 var c=get();if(c==='yes')return load();if(c==='no')return;
-var st=document.createElement('style');st.textContent='.ckc{position:fixed;left:12px;right:12px;bottom:12px;max-width:460px;z-index:9999;background:#fff;color:#16222c;border:1px solid #d9dde3;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:16px;font:14px/1.45 system-ui,sans-serif}.ckc p{margin:0 0 12px}.ckc div{display:flex;gap:8px}.ckc button{flex:1;min-height:44px;border-radius:10px;border:1px solid #0f6e62;background:#fff;color:#0f6e62;font:600 14px system-ui,sans-serif;cursor:pointer}.ckc .ok{background:#0f6e62;color:#fff}';
 var d=document.createElement('section');d.className='ckc';d.setAttribute('aria-label','Согласие на cookie');
-d.innerHTML='<p>С вашего согласия мы подключим Яндекс Метрику. Она использует cookie и записывает действия на страницах, чтобы мы могли улучшать сайт. Без согласия сайт тоже работает.</p><div><button type="button" data-v="no">Отклонить</button><button type="button" class="ok" data-v="yes">Принять</button></div>';
+d.innerHTML='<p>Включим Яндекс Метрику с cookie и записью действий на сайте, если вы согласны. <a href="/politika.html">Подробнее</a></p><div><button type="button" data-v="no">Отклонить</button><button type="button" data-v="yes">Принять</button></div>';
 d.addEventListener('click',function(e){var v=e.target.getAttribute('data-v');if(!v)return;put(v);d.remove();if(v==='yes')load()});
-document.head.appendChild(st);document.body.appendChild(d)})();
+document.body.appendChild(d)})();

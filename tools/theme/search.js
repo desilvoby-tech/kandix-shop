@@ -3,7 +3,7 @@
 /* цели Метрики (order, call, telegram): считаются только у тех, кто принял cookie */
 var goal=function(n){try{if(window.__ymOn)window.ym(115299907,'reachGoal',n)}catch(e){}};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(h.indexOf('tel:')===0)goal('call');else if(h.indexOf('https://t.me/')===0)goal('telegram')});
-var $=function(i){return document.getElementById(i)},TG='https://t.me/+375293213333',VB='viber://chat?number=%2B375293213333',MAIL='info@kandix.com';
+var $=function(i){return document.getElementById(i)},TG='https://t.me/+375293213333',VB='viber://chat?number=%2B375293213333',MAIL='vtop100k@gmail.com';
 var MENU=__MENU__,INFO=__INFO__;
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var num=function(p){return parseFloat(String(p).replace(',','.'))||0},money=function(n){return n.toFixed(2).replace('.',',')+' р.'};

@@ -16,7 +16,7 @@ ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(HE
 SITE = "https://shop.kandix.by"
 PHONE, TEL = "+375 (29) 321-33-33", "+375293213333"
 ADDR, HOURS = "г. Гомель, ул. Рогачёвская, 13", "Пн–Пт 10:00–18:30, Сб–Вс 10:00–16:00"
-MAIL = "info@kandix.com"
+MAIL = "vtop100k@gmail.com"
 OWNER = "ИП Купцов Д. И., УНП 491544930"      # как в реквизитах на kepler.by
 DELIVERY = 5                      # курьер по Гомелю, р.
 TG, VIBER = f"https://t.me/{TEL}", "viber://chat?number=%2B375293213333"
